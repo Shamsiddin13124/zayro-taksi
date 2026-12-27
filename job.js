@@ -92,8 +92,11 @@ const Job = (() => {
     if (seat.side !== at) queue.push(...around(at, seat.side));
     queue.push(walkTo(() => spot(seat)), run(() => G.sound('open')), door(seat, true), climb(seat, true), run(sitDown), door(seat, false));
   };
+  let exitT = 0;
+  // yo'lovchi o'tirgan joyidan turmaydi: eshik ochilgach bir oz "yo'lda" yo'qoladi, keyin eshik oldida paydo bo'ladi
+  const stepOut = (dt) => { if (exitT === 0) { rider = null; man.ghost = true; man.gone = true; } exitT += dt; if (exitT < .45) return false; const p = spot(seat); man.gone = false; man.ghost = false; man.x = p.x; man.z = p.z; man.y = City.ground(p.x, p.z); man.v = 0; face(man, G.car.yaw + seat.side * 1.57, 1); man.swing = .8; return true; };
   const leaving = (side) => { // tushadi, yukini oladi va ketadi
-    seat = doorFor(side); if (rider) rider.side = seat.side; queue = [run(() => G.sound('open')), door(seat, true), run(() => { rider = null; man.gone = false; man.ghost = true; const p = chair(seat); man.x = p.x; man.z = p.z; man.v = 0; man.yaw = G.car.yaw + seat.side * 1.57; }), climb(seat, false), run(() => { man.y = City.ground(man.x, man.z); G.car.extra = 0; }), walkTo(behind(seat.front ? -.9 : -1.45, seat.side * 1.65)), door(seat, false)];
+    seat = doorFor(side); exitT = 0; if (rider) rider.side = seat.side; queue = [run(() => G.sound('open')), door(seat, true), stepOut, run(() => { man.y = City.ground(man.x, man.z); G.car.extra = 0; }), walkTo(behind(seat.front ? -.9 : -1.45, seat.side * 1.65)), door(seat, false)];
     if (inTrunk) queue.push(...around(seat.side, seat.side), walkTo(behind(-2.92, seat.side * .28)), trunk(true), sfx('open'), stow(false), trunk(false), walkTo(behind(-3.05, seat.side * 1.5)));
     queue.push((dt) => { const there = move(man, { x: to.kx, z: to.kz }, dt, 1.6); pose(man, !there); return there || hypot(man.x - G.car.p[0], man.z - G.car.p[2]) > 5.2; });
   };

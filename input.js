@@ -3,7 +3,7 @@
 const Input = (() => {
   const $ = (id) => document.getElementById(id), { min, max, abs, hypot, atan2, PI } = Math, clamp = (x, a, b) => max(a, min(b, x));
   const keys = new Set(), state = { gas: 0, brake: 0, steer: 0, hand: 0, free: 0, horn: false, back: false, lookX: 0, lookY: 0, looked: 1e9, kind: 'keys' }, fire = {}, on = (name, fn) => { (fire[name] || (fire[name] = [])).push(fn); }, send = (name, v) => { for (const f of fire[name] || []) f(v); };
-  const MAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'hand', KeyH: 'horn', KeyB: 'back' }, ONCE = { KeyC: 'camera', KeyL: 'lamps', KeyR: 'reset', KeyN: 'radio', Escape: 'menu', KeyP: 'menu', Enter: 'yes', Backspace: 'no', KeyQ: 'gearDown', KeyE: 'gearUp', KeyF: 'full', KeyM: 'mute' };
+  const MAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'hand', KeyH: 'horn', KeyB: 'back' }, ONCE = { KeyC: 'camera', KeyL: 'lamps', KeyR: 'reset', KeyN: 'radio', Escape: 'menu', KeyP: 'menu', Enter: 'yes', Backspace: 'no', KeyQ: 'gearDown', KeyE: 'gearUp', KeyF: 'full', KeyM: 'mute', KeyY: 'signal' };
   let playing = false; const typing = (e) => e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
   addEventListener('keydown', (e) => {
     if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const inButton = e.target && e.target.tagName === 'BUTTON';

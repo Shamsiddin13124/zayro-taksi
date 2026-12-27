@@ -28,6 +28,7 @@
   <nav id="tools" aria-label="O'yin tugmalari">
     <button id="b-cam" type="button" aria-label="Kamerani almashtirish"><svg viewBox="0 0 24 24"><path d="M4 7.5h3l1.6-2.2h6.8L17 7.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
     <button id="b-phone" type="button" aria-label="Telefon-navigator"><svg viewBox="0 0 24 24"><path d="M8 3h8a1.5 1.5 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 16 21H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3ZM10.500 18h3"/></svg></button>
+    <button id="b-signal" type="button" aria-label="Migalka (Y)" hidden><svg viewBox="0 0 24 24"><path d="M5 14h14M7 14l1.5-5h7l1.5 5"/><path d="M9 6.5l-1 1.5M12 5v2M15 6.5l1 1.5"/></svg></button>
     <button id="b-menu" type="button" aria-label="Menyu"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   </nav>
   <button id="b-turbo" type="button" aria-pressed="false" hidden>TURBO</button>
@@ -97,6 +98,7 @@
       <h2>Qayerga boramiz?</h2>
       <button class="main" id="go-work" type="button" disabled><b>Ishga chiqish</b><small>Mijoz olib, pul ishlang</small></button>
       <button id="go-free" type="button" disabled><b>Erkin haydash</b><small>Shahar bo'ylab sayr</small></button>
+      <button id="go-drift" type="button" disabled><b>Drift maydoni</b><small>Shahardan tashqarida, balon yorilishi mumkin</small></button>
       <button id="go-road" type="button" disabled><b>Trassa</b><small>Katta yo'lda tezlik</small></button>
       <button id="go-race" type="button" disabled><b>Poyga</b><small>Botlar bilan musobaqa</small></button>
       <button id="md-close" type="button">Orqaga</button>
@@ -115,7 +117,7 @@
     <div class="paints" role="group" aria-label="Rang"></div>
     <div class="drive" role="group" aria-label="Haydash rejimi"><button type="button" data-drive="real">Real fizika</button><button type="button" data-drive="turbo">Turbo (BYD)</button><button type="button" id="b-tune">Tyuning</button></div>
   </section>
-  <div id="tuning" hidden><button type="button" data-up="engine"></button><button type="button" data-up="brake"></button><button type="button" data-up="spoiler"></button><button type="button" data-up="rim"></button><button type="button" data-up="tint"></button></div>
+  <div id="tuning" hidden><button type="button" data-up="engine"></button><button type="button" data-up="brake"></button><button type="button" data-up="spoiler"></button><button type="button" data-up="rim"></button><button type="button" data-up="tint"></button><button type="button" data-up="light"></button><button type="button" data-up="siren"></button></div>
   <div id="dock">
   <div class="cars" role="group" aria-label="Mashina"></div>
   <div class="row"><button id="s-doors" type="button" aria-pressed="false">Eshiklarni ochish</button><button class="main" id="s-drive" type="button">Haydash</button><button class="main" id="b-buy" type="button" hidden></button></div>
@@ -160,6 +162,7 @@
   </div>
 </section>
 
+<div id="turnphone" hidden role="status" aria-live="polite"><div class="ph" aria-hidden="true"></div><p>Telefonni yonboshiga buring</p><small>Oyin gorizontal holatda qulay. Yopish uchun bosing</small></div>
 <!-- telefon-navigator -->
 <section id="phone" hidden role="dialog" aria-modal="true" aria-label="Telefon-navigator">
   <div id="ph-body">
@@ -194,7 +197,7 @@
     </div>
     <div id="all-keys">
       <h3>Boshqaruv</h3>
-      <ul><li><kbd>W</kbd> yoki <kbd>&uarr;</kbd> gaz</li><li><kbd>S</kbd> yoki <kbd>&darr;</kbd> tormoz, orqaga</li><li><kbd>A</kbd><kbd>D</kbd> rul</li><li><kbd>Space</kbd> qo'l tormozi</li><li><kbd>H</kbd> signal</li><li><kbd>L</kbd> chiroqlar</li><li><kbd>T</kbd> turbo (BYD)</li><li><kbd>C</kbd> kamera</li><li><kbd>B</kbd> orqaga qarash</li><li><kbd>R</kbd> yo'lga qaytarish</li><li><kbd>N</kbd> radio</li><li><kbd>G</kbd> telefon-navigator</li><li>Sichqoncha: atrofga qarash</li><li>Geympad: R2 gaz, L2 tormoz</li></ul>
+      <ul><li><kbd>W</kbd> yoki <kbd>&uarr;</kbd> gaz</li><li><kbd>S</kbd> yoki <kbd>&darr;</kbd> tormoz, orqaga</li><li><kbd>A</kbd><kbd>D</kbd> rul</li><li><kbd>Space</kbd> qo'l tormozi</li><li><kbd>H</kbd> signal</li><li><kbd>L</kbd> chiroqlar</li><li><kbd>Y</kbd> migalka va serena</li><li><kbd>T</kbd> turbo (BYD)</li><li><kbd>C</kbd> kamera</li><li><kbd>B</kbd> orqaga qarash</li><li><kbd>R</kbd> yo'lga qaytarish</li><li><kbd>N</kbd> radio</li><li><kbd>G</kbd> telefon-navigator</li><li>Sichqoncha: atrofga qarash</li><li>Geympad: R2 gaz, L2 tormoz</li></ul>
     </div>
   </div>
 </section>
@@ -222,5 +225,6 @@
 <script src="game.js"></script>
 <script src="home.js"></script>
 <script src="cops.js"></script>
+<script src="drift.js"></script>
 </body>
 </html>

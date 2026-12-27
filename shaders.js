@@ -14,7 +14,7 @@ void main() {
   vec3 p = aP, n = aN;
 #ifdef DENTS
   vD = 0.;
-  if (iA.a < .5) { vec3 q = p / 12000.; for (int i = 0; i < 10; i++) if (uDent[i].w > .001) { vec3 d = q - uDent[i].xyz; float R = uPush[i].w, r = dot(d, d) / (R * R); if (r < 1.) { float k = (1. - r) * (1. - r), f = .8 + .35 * sin(q.x * 31. + q.z * 23.) * sin(q.y * 37. + q.x * 11.), h = uDent[i].w * k * f; vD = max(vD, k * min(1., uDent[i].w * 11.)); q += uPush[i].xyz * h; vec3 g = -4. * (1. - r) * d / (R * R) * uDent[i].w * dot(uPush[i].xyz, normalize(aN)); n = normalize(normalize(n) - (g - normalize(n) * dot(g, normalize(n))) * 1.5); } } p = q * 12000.; }
+  if (iA.a < .5) { vec3 q = p / 12000.; for (int i = 0; i < 10; i++) if (uDent[i].w > .001) { vec3 d = q - uDent[i].xyz; float R = uPush[i].w, r = dot(d, d) / (R * R); if (r < 1.) { float k = (1. - r) * (1. - r), f = .9 + .12 * sin(q.x * 9. + q.z * 7.) * sin(q.y * 11. + q.x * 4.), h = uDent[i].w * k * f; vD = max(vD, k * min(1., uDent[i].w * 11.)); q += uPush[i].xyz * h; vec3 g = -4. * (1. - r) * d / (R * R) * uDent[i].w * dot(uPush[i].xyz, normalize(aN)); n = normalize(normalize(n) - (g - normalize(n) * dot(g, normalize(n))) * .9); } } p = q * 12000.; }
 #endif
   vec4 w = iM * vec4(p, 1.); vK = int(aK + .5); vI = iA; vJ = iB;
   if (vK == 45) w.xz += vec2(sin(uNow.z * 1.7 + w.x * .9 + aP.y * 1.3), cos(uNow.z * 1.3 + w.z * .8 + aP.y)) * .022 * min(aP.y, 4.); // shabada

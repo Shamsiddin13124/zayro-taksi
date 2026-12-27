@@ -318,3 +318,16 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; color: var(--soft) }
 @media (max-height: 420px) { #g-form h3 { display: none } #g-form { gap: 4px; padding: 8px 12px } #g-form .tabs button { min-height: 32px } #g-form input { padding: 6px 10px } #g-submit { min-height: 36px } .g-head p { max-width: 40vw } }
 @media (orientation: portrait) { .g-head p { max-width: 90vw } }
 @media (prefers-reduced-motion: reduce) { #g-enter, #g-form, .l-road svg { animation: none } }
+
+/* telefon, gorizontal: pul yo'nalish bannери ostida, tugmalar qatorining tagida */
+@media (orientation: landscape) and (max-height: 500px) { .phone #purse { right: var(--r); top: calc(var(--t) + 70px) } .phone #turn { max-width: 56vw } }
+
+/* drift maydoni va migalka */
+#b-signal { width: 48px; padding: 0; background: rgb(10 15 30 / .5) } #b-signal svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; vertical-align: middle } #b-signal[hidden] { display: none }
+#turnphone { position: fixed; inset: 0; z-index: 12; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: rgb(5 8 16 / .92); cursor: pointer }
+#turnphone[hidden] { display: none }
+#turnphone .ph { width: 92px; height: 160px; border: 4px solid #fff; border-radius: 16px; position: relative; background: linear-gradient(#1d6fd8, #0d2f66); animation: t-rot 2.6s ease-in-out infinite }
+#turnphone .ph::after { content: ''; position: absolute; left: 50%; top: 12px; width: 22px; height: 4px; translate: -50% 0; border-radius: 2px; background: #fff }
+#turnphone p { margin: 0; font-size: 22px; font-weight: 800 } #turnphone small { opacity: .75; font-size: 14px }
+@keyframes t-rot { 0%, 15% { rotate: 0deg } 40%, 85% { rotate: -90deg } 100% { rotate: 0deg } }
+@media (prefers-reduced-motion: reduce) { #turnphone .ph { animation: none; rotate: -90deg } }

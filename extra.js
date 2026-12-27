@@ -17,9 +17,9 @@ const Extra = (() => {
     keep();
   };
   load();
-  const upOf = (id) => shop.up[id] || (shop.up[id] = { engine: 0, brake: 0, spoiler: 0, rim: 0, tint: 0 });
+  const upOf = (id) => shop.up[id] || (shop.up[id] = { engine: 0, brake: 0, spoiler: 0, rim: 0, tint: 0, light: 0, siren: 0 });
   const owns = (id) => shop.owned.includes(id);
-  const cost = (u, k) => ({ engine: u.engine < 3 ? 60000 * (u.engine + 1) : 0, brake: u.brake < 3 ? 40000 * (u.brake + 1) : 0, spoiler: u.spoiler ? 0 : 50000, rim: 30000, tint: u.tint ? 0 : 30000 })[k];
+  const cost = (u, k) => ({ engine: u.engine < 3 ? 60000 * (u.engine + 1) : 0, brake: u.brake < 3 ? 40000 * (u.brake + 1) : 0, spoiler: u.spoiler ? 0 : 50000, rim: 30000, tint: u.tint ? 0 : 30000, light: u.light ? 0 : 80000, siren: u.siren ? 0 : 60000 })[k];
   const tune = (spec, id) => { // dvigatel va tormoz kuchaytirish
     const u = upOf(id), e = 1 + .08 * u.engine, b = 1 + .12 * u.brake; if (e === 1 && b === 1) return spec;
     const s = Object.assign({}, spec, { brake: spec.brake.map((v) => v * b), torque: spec.torque.map(([r, t]) => [r, t * e]) });
