@@ -40,7 +40,10 @@ const Drift = (() => {
   const pad = () => { const out = []; for (let i = 0; i < 6; i++) for (const dz of [-16, 0, 16]) out.push({ s: 'highway', m: T3.place(X0 + 20 + i * 40, 0, ZC + dz) }); return out; };
   Extra.scene = (car, T) => { // tomdagi migalka va drift maydoni
     const out = scene0(car, T), u = Extra.upOf(Extra.id);
-    if (u.light) { const item = { s: 'siren', m: T3.heading(car.p[0], car.p[1] + 1.25, car.p[2], car.yaw), col: signal ? (floor(T * 7) % 2 ? [1, .05, .05] : [.05, .25, 1]) : [.12, .12, .13] }; if (signal) item.glow = [car.p[0], car.p[1] + 1.35, car.p[2]]; out.push(item); }
+    if (u.light && window.Game && Game.view && Game.view.shell) { // tom ustidagi chiroq paneli: TAKSI belgisi ustiga, mashina matritsasi bo'yicha
+      const SC = .942, sg = Game.view.car.sign, m = T3.mul(Game.view.shell, T3.place(sg[0] * SC, (sg[1] + .13) * SC, 0, SC)), on2 = signal && (floor(T * 6) % 2);
+      out.push({ s: 'siren', m, glow: signal ? [m[12], m[13] + .05, m[14]] : null, col: signal ? (on2 ? [1, .05, .05] : [.05, .25, 1]) : [.12, .12, .13] });
+    }
     return on ? out.concat(pad()) : out;
   };
   // Extra.goCity va goRoad drift maydonidan chiqaradi
