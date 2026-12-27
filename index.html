@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>ZAYRO Taksi</title>
+<meta name="claude:search" content="Brauzerda o'ynaladigan 3D taksi o'yini. O'yinchi BYD Champion, Yangwang U9, Gentra, Cobalt yoki Malibu 2 ni tanlab, ochiq shaharda haydaydi, yo'lovchi tashiydi va baho yig'adi; boshqaruvi GTA uslubida, mashina fizikasi va ovozlari haqiqiysiga yaqin. Klaviatura, sensorli ekran va geympad bilan boshqariladi. Driving simulator, taxi game, open world.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Shahar va taksi"></canvas>
+<div id="flash" aria-hidden="true"></div>
+<div id="fade" aria-hidden="true"></div>
+
+<!-- haydash paytidagi ko'rsatkichlar -->
+<div id="hud" hidden>
+  <section id="ride" aria-live="polite">
+    <h2 id="who"></h2>
+    <p id="where"></p>
+    <dl id="bars">
+      <div><dt>Qulaylik</dt><dd><i id="soft"></i></dd></div>
+      <div><dt>Vaqt</dt><dd><i id="time"></i></dd></div>
+    </dl>
+  </section>
+  <section id="purse"><b id="money">0</b> so'm<span id="stars"></span></section>
+  <nav id="tools" aria-label="O'yin tugmalari">
+    <button id="b-cam" type="button" aria-label="Kamerani almashtirish"><svg viewBox="0 0 24 24"><path d="M4 7.5h3l1.6-2.2h6.8L17 7.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+    <button id="b-phone" type="button" aria-label="Telefon-navigator"><svg viewBox="0 0 24 24"><path d="M8 3h8a1.5 1.5 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 16 21H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3ZM10.500 18h3"/></svg></button>
+    <button id="b-menu" type="button" aria-label="Menyu"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </nav>
+  <button id="b-turbo" type="button" aria-pressed="false" hidden>TURBO</button>
+  <div id="fuel"><span id="fuel-name">Benzin</span><i><b id="fuel-fill"></b></i></div>
+  <p id="race" hidden></p>
+  <p id="charge" hidden role="status"></p>
+  <div id="turn" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path id="turn-way" d="M24 40V12M13 22l11-11 11 11"/></svg><span id="turn-text"></span></div>
+  <p id="talk" aria-live="polite" hidden></p>
+  <p id="note" aria-live="assertive" hidden></p>
+  <div id="map" role="img" aria-label="Xarita"><div id="map-in"><canvas id="map-city"></canvas><canvas id="map-way"></canvas></div><i id="pin" hidden></i><b id="north">Sh</b><svg id="me" viewBox="0 0 28 28"><path d="M14 4 21 22 14 18 7 22Z"/></svg></div>
+  <div id="dial" aria-hidden="true">
+    <svg viewBox="0 0 220 220"><path id="d-back"/><path id="d-red"/><g id="d-ticks"></g></svg><svg id="tach" viewBox="0 0 220 220"><path d="M110 46v16"/></svg><svg id="needle" viewBox="0 0 220 220"><path d="M110 118 L106.500 104 L109 34 L111 34 L113.500 104 Z"/><circle cx="110" cy="110" r="9"/></svg>
+    <b id="speed">0</b><span id="unit">km/soat</span><span id="gear">D1</span><span id="lamps"><i id="i-left"></i><i id="i-abs">ABS</i><i id="i-hand">P</i><i id="i-beam"></i><i id="i-right"></i></span>
+  </div>
+  <div id="touch" hidden>
+    <div id="helm" role="slider" aria-label="Rul" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84"/><path d="M20 92c30-14 50-14 62 0M180 92c-30-14-50-14-62 0M88 126c-2 26-2 40 0 56M112 126c2 26 2 40 0 56"/><circle class="hub" cx="100" cy="106" r="25"/></svg></div>
+    <button id="t-hand" type="button" aria-label="Qo'l tormozi">P</button>
+    <button id="t-horn" type="button" aria-label="Signal"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6l-7 4H4ZM17.500 9a4.500 4.500 0 0 1 0 6M20 6.500a8 8 0 0 1 0 11"/></svg></button>
+    <button id="t-brake" type="button" aria-label="Tormoz va orqaga"><span>Tormoz</span></button>
+    <button id="t-gas" type="button" aria-label="Gaz"><span>Gaz</span></button>
+  </div>
+</div>
+
+<!-- buyurtma va safar yakuni -->
+<section id="offer" class="card" hidden aria-live="polite">
+  <p class="small" id="o-kind"></p>
+  <h2 id="o-name"></h2>
+  <p id="o-way"></p>
+  <p id="o-wish"></p>
+  <div class="row"><button class="main" id="o-yes" type="button">Qabul qilish</button><button id="o-no" type="button">O'tkazib yuborish</button></div>
+</section>
+<section id="bill" class="card" hidden aria-live="polite">
+  <h2 id="r-title"></h2>
+  <p id="r-stars" role="img"></p>
+  <p id="r-say"></p>
+  <dl id="r-list"></dl>
+  <div class="row"><button class="main" id="r-next" type="button">Keyingi buyurtma</button></div>
+</section>
+
+<!-- bosh oyna -->
+<main id="start">
+  <div id="home" hidden>
+    <header id="h-top"><button id="h-set" type="button" aria-label="Sozlamalar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.500 12h3M18.500 12h3M5.300 5.300l2.1 2.1M16.600 16.600l2.1 2.1M18.700 5.300l-2.1 2.1M7.400 16.600l-2.1 2.1"/><circle cx="12" cy="12" r="6.6"/></svg></button><h1>BOSH SAHIFA</h1></header>
+    <div id="chips">
+      <span class="chip"><i class="coin">S</i><b id="h-money">0</b></span>
+      <span class="chip"><i class="star">★</i><b id="h-stars">0</b></span>
+      <button class="chip" id="h-user" type="button"><i class="who"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4.500 4.500-6 8-6s6.500 1.500 8 6"/></svg></i><b id="h-name"></b></button>
+    </div>
+    <div id="left-cards">
+      <button id="h-gift" type="button"><small>KUNLIK SOVG'A</small><b>20 000</b><span id="h-gift-state"></span></button>
+      <button id="h-weather" type="button"><small>OB-HAVO</small><b id="h-weather-name"></b><span>almashtirish</span></button>
+    </div>
+    <div id="progress">
+      <h2>MENING YUTUQLARIM</h2>
+      <div class="box"><b id="h-level">1</b><div><small>KEYINGI SOVG'A: <em id="h-next"></em></small><i><u id="h-xp-fill"></u></i><span id="h-xp"></span></div></div>
+    </div>
+    <p id="h-car"></p>
+    <nav id="h-cards" aria-label="Bosh menyu">
+      <button type="button" id="c-tune" class="hcard"><canvas width="480" height="200"></canvas><span><small>USTAXONA</small><b>TYUNING</b></span></button>
+      <button type="button" id="c-garage" class="hcard"><canvas width="480" height="200"></canvas><em id="h-count"></em><span><small>MASHINALAR TO'PLAMI</small><b>GARAJ</b></span></button>
+      <button type="button" id="c-drive" class="hcard"><canvas width="480" height="200"></canvas><span><b>HAYDASH</b><i aria-hidden="true">❯❯❯</i></span></button>
+    </nav>
+  </div>
+
+  <div id="modes" hidden role="dialog" aria-label="Haydash turi">
+    <div class="panel">
+      <h2>Qayerga boramiz?</h2>
+      <button class="main" id="go-work" type="button" disabled><b>Ishga chiqish</b><small>Mijoz olib, pul ishlang</small></button>
+      <button id="go-free" type="button" disabled><b>Erkin haydash</b><small>Shahar bo'ylab sayr</small></button>
+      <button id="go-road" type="button" disabled><b>Trassa</b><small>Katta yo'lda tezlik</small></button>
+      <button id="go-race" type="button" disabled><b>Poyga</b><small>Botlar bilan musobaqa</small></button>
+      <button id="md-close" type="button">Orqaga</button>
+    </div>
+  </div>
+
+  <div id="shop" hidden>
+  <div id="shop-top"><button id="s-back" type="button">‹ Bosh sahifa</button><output id="wallet"></output></div>
+  <section id="spec" aria-live="polite">
+    <h2 id="g-name"></h2><p id="g-info"></p>
+    <dl>
+      <div><dt>Quvvat</dt><dd id="g-hp"></dd><i><b id="g-hp-bar"></b></i></div>
+      <div><dt>0-100</dt><dd id="g-zero"></dd><i><b id="g-zero-bar"></b></i></div>
+      <div><dt>Tezlik</dt><dd id="g-top"></dd><i><b id="g-top-bar"></b></i></div>
+    </dl>
+    <div class="paints" role="group" aria-label="Rang"></div>
+    <div class="drive" role="group" aria-label="Haydash rejimi"><button type="button" data-drive="real">Real fizika</button><button type="button" data-drive="turbo">Turbo (BYD)</button><button type="button" id="b-tune">Tyuning</button></div>
+  </section>
+  <div id="tuning" hidden><button type="button" data-up="engine"></button><button type="button" data-up="brake"></button><button type="button" data-up="spoiler"></button><button type="button" data-up="rim"></button><button type="button" data-up="tint"></button></div>
+  <div id="dock">
+  <div class="cars" role="group" aria-label="Mashina"></div>
+  <div class="row"><button id="s-doors" type="button" aria-pressed="false">Eshiklarni ochish</button><button class="main" id="s-drive" type="button">Haydash</button><button class="main" id="b-buy" type="button" hidden></button></div>
+  <p id="credit">3D modellar (Sketchfab): Seal U (BYD Champion): <a href="https://sketchfab.com/3d-models/2024-byd-seal-u-dda5d96fa79e42c290a279168126f247">Ddiaz Design</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; Yangwang U9: <a href="https://sketchfab.com/3d-models/2024-byd-yangwang-u9-9f9d82e405ca4382a1c9ff442f5862c2">Ddiaz Design</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; Gentra: <a href="https://sketchfab.com/3d-models/gentra-99f158337e2741ac9af2848675f9128a">uzb_rx7</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; Cobalt: <a href="https://sketchfab.com/3d-models/chevrolet-cobalt-ltz-2014-f91cbef731444f939e263041400216ca">Q.SARDOR</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; Malibu: <a href="https://sketchfab.com/3d-models/2021-chevrolet-malibu-2lz-premier-c1e8e127ce114b14a166e93100642424">twr422</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. O'yin uchun soddalashtirilgan va qayta bo'yalgan.</p>
+  </div>
+  </div>
+  <div id="load" role="status">
+    <div class="l-brand"><h2>ZAYRO <b>TAKSI</b></h2><p>O'zbekiston bo'ylab taksi o'yini</p></div>
+    <div class="l-foot">
+      <div class="l-road"><i id="load-bar"></i><svg viewBox="0 0 64 30" aria-hidden="true"><path class="body" d="M3 21c0-4 2-6 7-7l8-8c2-2 4-3 8-3h12c4 0 7 2 10 5l4 5c6 1 9 3 9 7v3H3z"/><path class="glass" d="M20 13l6-6h7v6zM36 7h3c3 0 5 2 8 6H36z"/><path class="sign" d="M27 0h10v3H27z"/><circle cx="16" cy="23" r="6"/><circle cx="49" cy="23" r="6"/></svg></div>
+      <div class="l-line"><span id="load-text">Shahar tayyorlanmoqda</span><output id="load-pct"></output></div>
+      <p id="load-tip"></p>
+    </div>
+  </div>
+</main>
+
+<!-- kirish oynasi -->
+<section id="gate" hidden>
+  <div class="g-head"><h2 class="brand">ZAYRO <b>TAKSI</b></h2><p>Shahar sizniki: mijoz tashing, mashina yig'ing</p></div>
+  <button id="g-enter" type="button">KIRISH <i aria-hidden="true">❯❯</i></button>
+  <form id="g-form" hidden novalidate>
+    <h3 id="g-title">Xush kelibsiz!</h3>
+    <div class="tabs" role="tablist"><button type="button" id="g-tab-in" role="tab" aria-selected="true">Kirish</button><button type="button" id="g-tab-new" role="tab" aria-selected="false">Akkaunt ochish</button></div>
+    <label>Login<input id="g-login" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16"></label>
+    <label>Parol<input id="g-pass" name="password" type="password" autocomplete="current-password" maxlength="40"></label>
+    <button id="g-eye" type="button" aria-pressed="false">Parolni ko'rsatish</button>
+    <label id="g-again-row" hidden>Parolni takrorlang<input id="g-again" type="password" autocomplete="new-password" maxlength="40"></label>
+    <p id="g-error" role="alert"></p>
+    <button class="main" id="g-submit" type="button">Kirish</button>
+    <p class="hint">Akkaunt faqat shu qurilmada saqlanadi.</p>
+  </form>
+</section>
+
+<!-- akkaunt -->
+<section id="account" hidden role="dialog" aria-modal="true" aria-label="Akkaunt">
+  <div class="panel">
+    <h2 id="a-name"></h2><p id="a-role"></p>
+    <dl><div><dt>Pul</dt><dd id="a-money"></dd></div><div><dt>Safarlar</dt><dd id="a-rides"></dd></div><div><dt>Mashinalar</dt><dd id="a-cars"></dd></div></dl>
+    <button class="main" id="a-close" type="button">Yopish</button>
+    <button id="a-out" type="button">Akkauntdan chiqish</button>
+    <button id="a-del" type="button">Akkauntni o'chirish</button>
+  </div>
+</section>
+
+<!-- telefon-navigator -->
+<section id="phone" hidden role="dialog" aria-modal="true" aria-label="Telefon-navigator">
+  <div id="ph-body">
+    <div id="ph-screen"><canvas id="ph-map" role="img" aria-label="Shahar xaritasi: borish joyini bosing"></canvas><p>Xaritaga bosib joy belgilang</p></div>
+    <aside>
+      <b id="ph-batt"></b>
+      <button type="button" id="ph-near" class="main"></button>
+      <button type="button" id="ph-tow">Evakuator: 1% = 3 000 so'm</button>
+      <button type="button" id="ph-cancel">Yo'lni bekor qilish</button>
+      <div id="ph-list"></div>
+      <button type="button" id="ph-close">Yopish</button>
+    </aside>
+  </div>
+</section>
+
+<!-- menyu -->
+<section id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div id="sheet">
+    <h2 id="m-title">Tanaffus</h2>
+    <button class="main" id="m-close" type="button">Tayyor</button>
+    <div class="row"><button class="main" id="m-back" type="button">Davom etish</button><button id="m-reset" type="button">Mashinani yo'lga qaytarish</button><button id="m-road" type="button">Trassa</button><button id="m-race" type="button">Poyga</button><button id="m-city" type="button">Shaharga</button><button id="m-garage" type="button">Garaj</button><button id="m-fix" type="button">Ta'mirlash</button><button id="m-mode" type="button">Erkin haydash</button></div>
+    <div id="opts">
+      <fieldset><legend>Mashina</legend><div class="cars"></div><div class="paints"></div></fieldset>
+      <fieldset><legend>Vaqt</legend><div class="seg" data-opt="day"><button type="button" value="auto">O'zi almashadi</button><button type="button" value="day">Kunduz</button><button type="button" value="dusk">Shom</button><button type="button" value="night">Tun</button></div></fieldset>
+      <fieldset><legend>Ob-havo</legend><div class="seg" data-opt="rain"><button type="button" value="off">Quruq yo'l</button><button type="button" value="on">Yomg'ir</button><button type="button" value="auto">O'zgaruvchan</button></div></fieldset>
+      <fieldset><legend>Haydash yordami</legend><div class="seg" data-opt="aid"><button type="button" value="full">ABS va ESC</button><button type="button" value="abs">Faqat ABS</button><button type="button" value="none">Yordamsiz</button></div></fieldset>
+      <fieldset><legend>Quti</legend><div class="seg" data-opt="box"><button type="button" value="auto">Avtomat</button><button type="button" value="manual">Qo'lda (Q, E)</button></div></fieldset>
+      <fieldset><legend>Ovoz</legend><div class="seg" data-opt="sound"><button type="button" value="on">Yoqilgan</button><button type="button" value="off">O'chirilgan</button></div></fieldset>
+      <fieldset><legend>Ovoz balandligi</legend><div class="seg" data-opt="vol"><button type="button" value="low">Past</button><button type="button" value="mid">O'rta</button><button type="button" value="high">Baland</button></div></fieldset>
+      <fieldset><legend>Radio</legend><div class="seg" data-opt="radio"><button type="button" value="off">O'chiq</button><button type="button" value="doira">Doira FM</button><button type="button" value="tun">Tungi yo'l</button></div></fieldset>
+      <fieldset><legend>Yo'ldagi sariq chiziq</legend><div class="seg" data-opt="line"><button type="button" value="on">Ko'rsatilsin</button><button type="button" value="off">Kerak emas</button></div></fieldset>
+    </div>
+    <div id="all-keys">
+      <h3>Boshqaruv</h3>
+      <ul><li><kbd>W</kbd> yoki <kbd>&uarr;</kbd> gaz</li><li><kbd>S</kbd> yoki <kbd>&darr;</kbd> tormoz, orqaga</li><li><kbd>A</kbd><kbd>D</kbd> rul</li><li><kbd>Space</kbd> qo'l tormozi</li><li><kbd>H</kbd> signal</li><li><kbd>L</kbd> chiroqlar</li><li><kbd>T</kbd> turbo (BYD)</li><li><kbd>C</kbd> kamera</li><li><kbd>B</kbd> orqaga qarash</li><li><kbd>R</kbd> yo'lga qaytarish</li><li><kbd>N</kbd> radio</li><li><kbd>G</kbd> telefon-navigator</li><li>Sichqoncha: atrofga qarash</li><li>Geympad: R2 gaz, L2 tormoz</li></ul>
+    </div>
+  </div>
+</section>
+
+<p id="fail" hidden>Bu qurilmada 3D chizish (WebGL 2) ishlamadi. Boshqa brauzer yoki yangiroq telefonda ochib ko'ring.</p>
+
+<script src="data.js"></script>
+<script src="auth.js"></script>
+<script src="math.js"></script>
+<script src="shapes.js"></script>
+<script src="city.js"></script>
+<script src="shaders.js"></script>
+<script src="render.js"></script>
+<script src="physics.js"></script>
+<script src="life.js"></script>
+<script src="cars.js"></script>
+<script src="engine.js"></script>
+<script src="sound.js"></script>
+<script src="input.js"></script>
+<script src="hud.js"></script>
+<script src="job.js"></script>
+<script src="extra.js"></script>
+<script src="phone.js"></script>
+<script src="anim.js"></script>
+<script src="game.js"></script>
+<script src="home.js"></script>
+<script src="cops.js"></script>
+</body>
+</html>

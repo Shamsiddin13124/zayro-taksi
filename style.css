@@ -1,0 +1,320 @@
+/* Ranglar ZAYRO PRO ilovasidan: tungi ko'k, ko'k, taksi sarig'i */
+:root {
+  color-scheme: dark;
+  --night: #0A0F1E; --blue: #1D4ED8; --taxi: #FFC629; --white: #F7F8FB; --soft: #B9C2D6; --bad: #FF6B5E; --good: #5BD18B;
+  --l: max(20px, env(safe-area-inset-left)); --r: max(20px, env(safe-area-inset-right)); --t: max(16px, env(safe-area-inset-top)); --b: max(18px, env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+html, body { height: 100% }
+body { margin: 0; overflow: hidden; background: var(--night); color: var(--white); font: 500 16px/1.4 "Host Grotesk", system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; background: #26303f }
+#flash, #fade { position: fixed; inset: 0; pointer-events: none; opacity: 0 }
+#flash { background: #fff }
+#fade { background: var(--night); transition: opacity .22s }
+h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; border: 0 }
+ul { list-style: none }
+a { color: inherit }
+button { font: 600 16px/1 "Host Grotesk", system-ui, sans-serif; color: var(--white); background: rgb(247 248 251 / .14); border: 0; border-radius: 12px; min-height: 48px; padding: 0 20px; cursor: pointer; touch-action: manipulation }
+button:hover { background: rgb(247 248 251 / .22) }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--taxi); outline-offset: 2px }
+button:disabled { opacity: .45; cursor: default }
+.main { background: var(--taxi); color: #17130a }
+.main:hover { background: #ffd35c }
+.row { display: flex; flex-wrap: wrap; gap: 10px }
+kbd { display: inline-block; min-width: 26px; padding: 4px 7px; margin-right: 4px; border-radius: 6px; background: rgb(247 248 251 / .16); font: 600 14px/1.2 "Host Grotesk", system-ui, sans-serif; text-align: center }
+
+/* bosh oyna: jonli shahar ustida */
+#start { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 20px; padding: var(--t) var(--r) var(--b) max(5vw, var(--l)); background: linear-gradient(to top, rgb(10 15 30 / .86), rgb(10 15 30 / .42) 46%, transparent 78%) }
+h1 { font-size: clamp(52px, 10.500vw, 132px); line-height: .92; font-weight: 800; letter-spacing: -.045em; text-shadow: 0 2px 30px rgb(10 15 30 / .5) }
+#lead { font-size: clamp(17px, 1.700vw, 21px); max-width: 34em; line-height: 1.4 }
+#start .row button { min-height: 58px; padding: 0 28px; font-size: 18px; border-radius: 14px }
+#keys { display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--soft); font-size: 15px }
+#credit { color: var(--soft); font-size: 13px; max-width: 60em }
+#load { position: relative; display: flex; align-items: center; gap: 12px; color: var(--soft); font-size: 15px; height: 20px }
+#load-bar { width: 180px; height: 4px; border-radius: 2px; background: linear-gradient(var(--taxi), var(--taxi)) 0 0 / var(--p, 0%) 100% no-repeat rgb(247 248 251 / .22) }
+
+/* haydash paytidagi yozuvlar */
+#hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px rgb(10 15 30 / .75) }
+#hud::before { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(rgb(10 15 30 / .52), transparent) }
+#hud button { pointer-events: auto }
+#ride { position: absolute; left: var(--l); top: var(--t); width: min(330px, 56vw) }
+#ride h2 { font-size: 21px; line-height: 1.2; font-weight: 700 }
+#ride p { font-size: 16px; color: var(--white); margin-top: 3px }
+#bars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px }
+#bars dt { font-size: 14px; color: var(--soft) }
+#bars dd { height: 6px; margin-top: 5px; border-radius: 3px; background: rgb(247 248 251 / .26); overflow: hidden }
+#bars i { will-change: transform; display: block; height: 100%; border-radius: 3px; background: var(--white); transform-origin: 0 50% }
+#bars i.low { background: var(--bad) }
+#purse { position: absolute; right: calc(var(--r) + 174px); top: calc(var(--t) + 7px); font-size: 16px; text-align: right; white-space: nowrap }
+#purse b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em }
+#stars { display: block; color: var(--taxi); font-size: 15px }
+#tools { position: absolute; right: var(--r); top: var(--t); display: flex; gap: 8px }
+#tools button { width: 48px; padding: 0; background: rgb(10 15 30 / .5) }
+#tools svg, #t-horn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle }
+#turn { position: absolute; left: 50%; top: var(--t); translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 12px; border-radius: 14px; background: var(--blue); text-shadow: none; font-size: 18px; font-weight: 600; white-space: nowrap }
+#turn svg { width: 34px; height: 34px; fill: none; stroke: var(--white); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round }
+#talk, #note { position: absolute; left: 50%; translate: -50% 0; width: max-content; max-width: min(620px, 92vw); text-align: center; text-wrap: balance }
+#talk { bottom: calc(var(--b) + 34px); font-size: 21px; line-height: 1.35; font-weight: 500 }
+#note { top: 24%; font-size: 24px; font-weight: 700; padding: 8px 18px; border-radius: 12px; background: rgb(10 15 30 / .62) }
+#note.bad { background: #A8281E }
+#map { position: absolute; left: var(--l); bottom: var(--b); width: 232px; height: 174px; border-radius: 18px; box-shadow: 0 0 0 2px rgb(247 248 251 / .22); background: #26303a; overflow: hidden; contain: strict }
+#map-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform }
+#map canvas { position: absolute; left: 0; top: 0 }
+#me { position: absolute; left: 50%; top: 66%; width: 28px; height: 28px; margin: -14px; fill: #fff; stroke: var(--night); stroke-width: 2.5; stroke-linejoin: round; will-change: transform }
+#pin, #north { position: absolute; left: 0; top: 0; will-change: transform }
+#pin { width: 16px; height: 16px; margin: -8px; border-radius: 50%; border: 3px solid #fff }
+#north { width: 24px; margin: -9px -12px; text-align: center; font: 700 13px/18px "Host Grotesk", sans-serif }
+#dial { position: absolute; right: var(--r); bottom: var(--b); width: 200px; height: 200px; text-align: center; border-radius: 50%; background: radial-gradient(circle, rgb(10 15 30 / .74) 62%, rgb(10 15 30 / .42) 71%) }
+#dial svg { position: absolute; inset: 0; width: 100%; height: 100% }
+#dial path, #dial circle { fill: none }
+#d-back { stroke: rgb(247 248 251 / .22); stroke-width: 3 }
+#d-red { stroke: var(--bad); stroke-width: 3 }
+#dial #tach path { stroke: var(--taxi); stroke-width: 7; stroke-linecap: round }
+#d-ticks line { stroke: var(--white); stroke-width: 2 }
+#d-ticks text { fill: var(--white); font-size: 13px; font-weight: 600; text-anchor: middle; dominant-baseline: central }
+#needle, #tach { will-change: transform }
+#needle path { fill: #FF5A36 }
+#needle circle { fill: #232a3b; stroke: #FF5A36; stroke-width: 2 }
+#speed { position: absolute; left: 0; right: 0; top: 63%; font-size: 36px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+#unit { position: absolute; left: 0; right: 0; top: 82%; font-size: 13px; color: var(--soft) }
+#gear { position: absolute; left: 0; right: 0; top: 30%; font-size: 19px; font-weight: 700; color: var(--taxi) }
+#lamps { position: absolute; left: 50%; bottom: 100%; translate: -50% -6px; display: flex; gap: 8px; align-items: center }
+#lamps i { font: 700 13px/22px "Host Grotesk", sans-serif; min-width: 26px; height: 22px; padding: 0 5px; border-radius: 6px; background: rgb(10 15 30 / .5); color: rgb(247 248 251 / .35); text-shadow: none }
+#lamps i.on { color: #17130a; background: var(--taxi) }
+#lamps #i-hand.on { background: var(--bad); color: #17130a }
+#i-left, #i-right { clip-path: polygon(0 50%, 46% 0, 46% 28%, 100% 28%, 100% 72%, 46% 72%, 46% 100%) }
+#i-right { scale: -1 1 }
+#lamps #i-left.on, #lamps #i-right.on { background: var(--good) }
+#i-beam::before { content: ""; display: block; width: 14px; height: 12px; margin: 5px auto; border-radius: 3px 9px 9px 3px; background: currentColor }
+#lamps #i-beam.on { background: var(--blue); color: #fff }
+
+@media (max-width: 860px), (max-height: 560px) {
+  body:not(.phone) #dial { width: 150px; height: 150px } body:not(.phone) #speed { font-size: 28px } body:not(.phone) #unit { font-size: 11px; top: 83% } body:not(.phone) #gear { font-size: 16px } body:not(.phone) #map { width: 176px; height: 132px } body:not(.phone) #talk { font-size: 18px; max-width: calc(100vw - 390px) } body:not(.phone) #turn { font-size: 16px } #lamps { gap: 5px }
+}
+
+/* telefon boshqaruvi */
+#touch > * { position: absolute; pointer-events: auto; touch-action: none }
+#helm { left: calc(var(--l) + 2px); bottom: calc(var(--b) + 4px); width: 168px; height: 168px; border-radius: 50%; background: rgb(10 15 30 / .30) }
+#helm svg { width: 100%; height: 100%; fill: none; stroke: rgb(247 248 251 / .86); stroke-width: 13; stroke-linecap: round }
+#helm .hub { fill: rgb(247 248 251 / .86); stroke: none }
+#touch button { background: rgb(10 15 30 / .46); box-shadow: inset 0 0 0 2px rgb(247 248 251 / .4); padding: 0; text-shadow: none }
+#touch button.down { background: rgb(255 198 41 / .92); color: #17130a }
+#t-gas { right: var(--r); bottom: var(--b); width: 84px; height: 132px; border-radius: 20px }
+#t-brake { right: calc(var(--r) + 98px); bottom: var(--b); width: 92px; height: 92px; border-radius: 20px }
+#t-hand { right: calc(var(--r) + 204px); bottom: var(--b); width: 58px; height: 58px; border-radius: 50%; font-size: 20px }
+#t-horn { right: calc(var(--r) + 116px); bottom: calc(var(--b) + 106px); width: 54px; height: 54px; min-height: 0; border-radius: 50% }
+.phone #map { bottom: auto; top: calc(var(--t) + 92px); width: 124px; height: 94px; border-radius: 14px }
+.phone #dial { right: auto; bottom: auto; left: calc(var(--l) + 138px); top: calc(var(--t) + 96px); width: 84px; height: 84px; background: none; border-radius: 0; text-align: left }
+.phone #dial svg, .phone #lamps { display: none }
+.phone #speed { top: 0; font-size: 44px }
+.phone #unit { top: 46px; font-size: 14px; color: var(--white) }
+.phone #gear { top: 66px; font-size: 16px }
+.phone #ride { width: 46vw }
+.phone #ride h2 { font-size: 18px }
+.phone #ride p { font-size: 15px }
+.phone #bars { gap: 10px; margin-top: 7px }
+.phone #turn { font-size: 16px; padding: 6px 14px 6px 8px; top: calc(var(--t) + 2px) }
+.phone #turn svg { width: 28px; height: 28px }
+.phone #talk { bottom: auto; top: calc(var(--t) + 62px); font-size: 17px; max-width: 42vw }
+.phone #note { font-size: 18px; top: 38% }
+/* buyurtma va hisob */
+.card { position: fixed; right: var(--r); top: calc(var(--t) + 74px); width: min(350px, calc(100vw - 40px)); padding: 20px; border-radius: 20px; background: var(--white); color: var(--night); box-shadow: 0 18px 50px rgb(10 15 30 / .35) }
+.card h2 { font-size: 25px; line-height: 1.15; font-weight: 700; letter-spacing: -.015em }
+.card p { margin-top: 8px }
+.card .small { margin: 0 0 4px; font-size: 14px; color: #4a5469 }
+.card .row { margin-top: 18px }
+.card button:not(.main) { background: #e4e8f1; color: var(--night) }
+.card .main { flex: 1 }
+#o-wish { color: #3c465b }
+#r-stars { font-size: 34px; line-height: 1; letter-spacing: 2px; color: #E0A100 }
+#r-list { margin-top: 14px; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px }
+#r-list div { display: contents }
+#r-list dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums }
+#r-list .sum { font-size: 21px }
+
+/* menyu */
+#menu { position: fixed; inset: 0; overflow-y: auto; background: rgb(10 15 30 / .72); padding: var(--t) var(--r) var(--b) var(--l); -webkit-overflow-scrolling: touch }
+#sheet { max-width: 860px; margin: 3vh auto; display: grid; gap: 26px }
+#sheet h2 { font-size: clamp(34px, 5vw, 52px); line-height: 1; font-weight: 800; letter-spacing: -.03em }
+#sheet h3 { font-size: 18px; margin-bottom: 10px }
+#opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 18px 28px }
+legend { padding: 0; margin-bottom: 8px; font-size: 15px; color: var(--soft) }
+.seg { display: flex; flex-wrap: wrap; gap: 6px }
+.seg button { min-height: 44px; padding: 0 14px; font-size: 15px }
+.seg button[aria-pressed=true] { background: var(--taxi); color: #17130a }
+#all-keys ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; font-size: 15px }
+#fail { position: fixed; inset: 0; display: grid; place-content: center; padding: 30px; text-align: center; font-size: 19px; background: var(--night) }
+
+@media (max-width: 720px) {
+  #purse { right: var(--r); top: calc(var(--t) + 56px); font-size: 14px } #purse b { font-size: 21px }
+  #start { gap: 16px } #lead { font-size: 16px } #keys { display: none }
+  .card { left: var(--l); right: var(--r); width: auto; top: calc(var(--t) + 60px); padding: 16px 18px }
+  .card h2 { font-size: 22px } .card .row { margin-top: 12px } .card button { flex: 1; padding: 0 10px; font-size: 15px }
+  .phone #ride { width: 58vw }
+  .phone #turn { left: auto; right: var(--r); translate: none; top: calc(var(--t) + 104px); max-width: calc(100vw - 262px); white-space: normal; line-height: 1.2; font-size: 15px }
+  .phone #talk { top: calc(var(--t) + 204px); max-width: 88vw; font-size: 18px }
+  #helm { width: 148px; height: 148px } #t-gas { width: 78px; height: 124px } #t-brake { width: 82px; height: 92px; right: calc(var(--r) + 88px) } #t-hand { right: calc(var(--r) + 100px); bottom: calc(var(--b) + 106px) } #t-horn { right: calc(var(--r) + 12px); bottom: calc(var(--b) + 138px) }
+}
+@media (max-height: 480px) {
+  #start { gap: 12px } h1 { font-size: 52px } #lead { font-size: 16px } #keys { display: none } #start .row button { min-height: 50px }
+  #helm { width: 150px; height: 150px } .phone #map { top: calc(var(--t) + 88px); height: 84px } .phone #dial { top: calc(var(--t) + 86px) }
+  .card { top: var(--t); right: calc(var(--r) + 116px); left: auto; bottom: auto; width: 330px; padding: 14px 16px } .card h2 { font-size: 21px } .card p { margin-top: 5px; font-size: 15px } .card .row { margin-top: 10px; flex-wrap: nowrap } .card button { padding: 0 12px; font-size: 15px; min-height: 44px } #r-stars { font-size: 26px } #r-list { margin-top: 8px; gap: 3px 12px }
+}
+@media (prefers-reduced-motion: reduce) { #fade { transition: none } }
+
+/* mashina va rang tanlash, garaj */
+.cars, .paints, .drive { display: flex; flex-wrap: wrap; gap: 8px } #spec .paints { flex-wrap: nowrap; justify-content: space-between; gap: 4px }
+.cars button { min-height: 44px; padding: 6px 14px; border-radius: 12px; font-weight: 700; white-space: nowrap }
+.cars button[aria-pressed=true], .drive button[aria-pressed=true] { background: var(--taxi); color: #17130a }
+.paints button { width: 28px; height: 28px; min-height: 28px; padding: 0; border-radius: 50%; border: 2px solid rgb(255 255 255 / .35) }
+.paints button[aria-pressed=true] { outline: 3px solid var(--taxi); outline-offset: 2px }
+#opts .paints { margin-top: 10px }
+#start { display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 8px; overflow-y: auto; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); background: linear-gradient(transparent 55%, rgb(5 8 16 / .8)) }
+#start h1 { font-size: 30px; margin: 0 } #start h1 small { font-size: 14px; color: var(--taxi); margin-left: 8px; letter-spacing: .12em; text-transform: uppercase }
+#spec { align-self: flex-start; width: min(290px, 100%); background: rgb(8 12 22 / .72); border-radius: 16px; padding: 10px 14px }
+#spec h2 { margin: 0; font-size: 17px } #spec p { margin: 0 0 6px; font-size: 12px; opacity: .7 }
+#spec dl { margin: 0 0 8px } #spec dl div { display: grid; grid-template-columns: 1fr auto; font-size: 12px; margin-bottom: 4px } #spec dt { opacity: .7 } #spec dd { margin: 0; font-weight: 700 }
+#spec i { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .15) } #spec i b { display: block; height: 100%; border-radius: 2px; background: var(--taxi) }
+.drive { margin-top: 8px } .drive button { min-height: 32px; padding: 4px 10px; font-size: 12px; border-radius: 10px } .drive button:disabled { opacity: .35 }
+#dock { display: flex; flex-direction: column; gap: 8px }
+#dock .cars { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
+#dock .row { margin: 0 }
+#dock #credit { font-size: 10px; margin: 0; opacity: .55 }
+@media (max-height: 560px) { #start h1 { font-size: 20px } #spec { padding: 8px 12px; width: 240px } #spec p { display: none } #keys { display: none } .cars button { min-height: 36px } #dock .row button { min-height: 40px; padding-top: 6px; padding-bottom: 6px } }
+@media (pointer: coarse) { #keys { display: none } }
+#hud #b-turbo { position: absolute; right: var(--r); top: calc(var(--t) + 58px); min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 800; background: rgb(10 15 30 / .55); box-shadow: inset 0 0 0 2px var(--taxi); text-shadow: none }
+#hud #b-turbo[aria-pressed=true] { background: var(--taxi); color: #17130a }
+@media (max-width: 720px) { #hud #b-turbo { top: calc(var(--t) + 112px) } }
+
+#wallet { float: right; font-size: 16px; color: var(--taxi); letter-spacing: 0 }
+#tuning { position: absolute; right: max(16px, env(safe-area-inset-right)); top: 48px; z-index: 2; display: grid; gap: 6px; width: 200px }
+#tuning button { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px; font-size: 13px; background: rgb(8 12 22 / .85) }
+#tuning small { color: var(--taxi); font-size: 11px }
+#start .row { flex-wrap: wrap } #dock .row button { padding: 0 16px; font-size: 16px }
+#fuel { position: absolute; left: var(--l); bottom: calc(var(--b) + 186px); width: 124px; font-size: 12px; display: flex; gap: 6px; align-items: center }
+#fuel i { flex: 1; height: 7px; border-radius: 4px; background: rgb(255 255 255 / .25); overflow: hidden } #fuel b { display: block; height: 100%; background: var(--good) } #fuel.low b { background: var(--bad) }
+#race { position: absolute; left: 50%; top: 27%; translate: -50% 0; font-size: 22px; font-weight: 800; background: rgb(10 15 30 / .66); padding: 6px 16px; border-radius: 12px; white-space: nowrap }
+.phone #fuel { bottom: auto; top: calc(var(--t) + 56px); width: 124px }
+.phone #ride ~ #fuel { top: calc(var(--t) + 190px); left: calc(var(--l) + 172px) }
+.phone #fuel { left: var(--l); top: calc(var(--t) + 192px); bottom: auto; width: 124px }
+#race { top: 8px; z-index: 1 } .phone #race { top: calc(var(--t) + 56px); font-size: 18px }
+
+#phone { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgb(4 7 16 / .6); padding: 10px }
+#phone[hidden] { display: none }
+#ph-body { display: flex; gap: 10px; width: min(940px, 100%); height: min(560px, calc(100vh - 20px)); padding: 10px; background: #05070d; border: 2px solid #3a4560; border-radius: 26px; box-sizing: border-box }
+#ph-screen { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #111a2e; border-radius: 18px; overflow: hidden }
+#ph-screen canvas { flex: none; max-width: 100%; height: calc(100% - 24px); width: auto; min-height: 0; cursor: crosshair; touch-action: manipulation }
+#ph-screen p { margin: 0; font-size: 12px; opacity: .7 }
+#phone aside { width: 220px; display: flex; flex-direction: column; gap: 6px; min-height: 0 }
+#phone aside > button { min-height: 36px; font-size: 14px; flex: none } #ph-batt { font-size: 13px; color: var(--taxi) }
+#ph-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px }
+#ph-list button { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 34px; flex: none; padding: 2px 10px; font-size: 13px; text-align: left } #ph-list small { opacity: .65; white-space: nowrap }
+#charge { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; margin: 0; font-size: 20px; font-weight: 800; color: #7dffa6; background: rgb(8 14 26 / .8); padding: 8px 18px; border-radius: 12px; white-space: nowrap; z-index: 1 }
+.phone #fuel { width: 150px }
+
+/* bosh sahifa */
+#start { padding: 0; background: none; overflow: hidden }
+#start.shop, #start:not([class]) { background: linear-gradient(transparent 55%, rgb(5 8 16 / .8)) }
+#home, #shop { position: absolute; inset: 0 }
+#shop { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; overflow-y: auto; padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left)) }
+#shop-top { display: flex; justify-content: space-between; align-items: center; gap: 10px } #shop-top button { min-height: 36px; padding: 0 14px; font-size: 14px; background: rgb(8 12 22 / .75) } #wallet { float: none; font-weight: 800; background: rgb(8 12 22 / .75); padding: 6px 12px; border-radius: 10px }
+#shop #tuning { top: 54px }
+#s-doors { background: rgb(8 12 22 / .75) } #s-doors[aria-pressed=true] { background: var(--white); color: var(--night) }
+#load { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; background: rgb(8 12 22 / .75); padding: 18px 20px; height: auto; border-radius: 14px; white-space: nowrap }
+#home { --card-h: clamp(84px, 25vh, 190px); font-weight: 700 }
+#home button { border-radius: 0; min-height: 0 }
+#h-top { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 0; background: rgb(8 11 20 / .9); padding: max(6px, env(safe-area-inset-top)) 34px 8px max(10px, env(safe-area-inset-left)); clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%) }
+#h-set { width: 44px; height: 40px; padding: 0; background: none } #h-set svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; vertical-align: middle }
+#start #h-top h1 { font-size: 19px; font-style: italic; letter-spacing: 0; margin: 0 0 0 8px; padding: 3px 12px; background: var(--white); color: var(--night); text-shadow: none; line-height: 1.1; transform: skewX(-8deg) }
+#chips { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); display: flex; gap: 6px; max-width: calc(100vw - 260px) }
+.chip { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px 0 6px; background: rgb(8 11 20 / .82); transform: skewX(-8deg); font-size: 15px; white-space: nowrap; color: #fff }
+.chip i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-style: normal; font-weight: 800; font-size: 13px }
+.coin { background: var(--taxi); color: #3a2a00; box-shadow: inset 0 0 0 2px #b98a00 } .star { color: var(--taxi); font-size: 19px !important } .who { background: var(--blue) } .who svg { width: 16px; height: 16px; fill: #fff; stroke: none }
+#home .chip { min-height: 36px } #h-user b { overflow: hidden; text-overflow: ellipsis; max-width: 14ch }
+#left-cards { position: absolute; left: 0; top: calc(max(6px, env(safe-area-inset-top)) + 58px); display: flex; flex-direction: column; gap: 8px; width: clamp(150px, 19vw, 240px) }
+#left-cards button { display: grid; justify-items: start; gap: 1px; text-align: left; padding: 6px 14px 7px max(12px, env(safe-area-inset-left)); line-height: 1.1; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%) }
+#left-cards small { font-size: 11px; font-style: italic; letter-spacing: .03em; padding: 2px 6px; background: var(--taxi); color: #14110a }
+#left-cards b { font-size: clamp(19px, min(5.500vh, 4.6vw), 34px); font-style: italic; font-weight: 800 }
+#left-cards span { font-size: 11px; font-weight: 600; opacity: .85 }
+#h-gift { background: linear-gradient(100deg, #3724a8, #6a4ae0) } #h-gift b { color: var(--taxi) } #h-gift.got { filter: grayscale(.75); opacity: .8 }
+#h-weather { background: linear-gradient(100deg, #0d2f66, #1d6fd8) }
+#progress { position: absolute; right: 0; top: calc(max(8px, env(safe-area-inset-top)) + 46px); width: clamp(190px, 25vw, 320px) }
+#progress h2 { margin: 0 0 0 auto; width: max-content; font-size: 12px; font-style: italic; background: rgb(8 11 20 / .9); padding: 3px 12px 3px 18px; clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%) }
+#progress .box { display: flex; align-items: center; gap: 10px; background: linear-gradient(100deg, rgb(8 11 20 / .9), rgb(29 78 216 / .85)); padding: 8px max(10px, env(safe-area-inset-right)) 8px 10px; border-radius: 34px 0 0 34px }
+#h-level { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 4px solid #2f66ff; background: #0b1430; font-size: 22px; font-style: italic }
+#progress .box div { flex: 1; display: grid; gap: 3px; line-height: 1.15 } #progress small { font-size: 10px; font-style: italic; opacity: .9 } #progress em { font-style: italic; color: var(--taxi) }
+#progress i { display: block; height: 7px; background: rgb(255 255 255 / .2) } #progress u { display: block; height: 100%; background: var(--taxi) } #progress span { font-size: 13px }
+#h-car { position: absolute; left: 50%; bottom: calc(var(--card-h) + 16px); translate: -50% 0; margin: 0; font-size: 15px; font-style: italic; white-space: nowrap; text-shadow: 0 1px 4px rgb(5 8 16 / .8) }
+#h-cards { position: absolute; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); height: var(--card-h); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+#home .hcard { position: relative; display: block; padding: 0; overflow: hidden; background: #1b2233; border: 2px solid rgb(255 255 255 / .75); border-radius: 6px; text-align: left; color: var(--night) }
+.hcard canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.hcard span { position: absolute; left: 0; right: 0; bottom: 0; display: grid; padding: 4px 10px 5px; background: rgb(240 243 250 / .9); font-style: italic; line-height: 1.05 }
+.hcard small { font-size: clamp(9px, 2.400vh, 13px); font-weight: 700 } .hcard b { font-size: clamp(16px, 4.800vh, 30px); font-weight: 800; white-space: nowrap }
+.hcard em { position: absolute; right: 0; bottom: clamp(34px, 10vh, 66px); background: rgb(8 11 20 / .88); color: #fff; padding: 2px 10px; font-size: 12px }
+#c-drive { border-color: var(--taxi) } #c-drive span { display: flex; justify-content: space-between; align-items: center; background: var(--taxi); min-height: 36% } #c-drive b { font-size: clamp(20px, 6.500vh, 40px) } #c-drive i { font-style: normal; font-weight: 800; letter-spacing: -3px; font-size: clamp(16px, 5vh, 28px) }
+.hcard:active { scale: .98 }
+#modes, #account { position: fixed; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: rgb(5 8 16 / .72); padding: 10px; overflow-y: auto }
+#modes .panel, #account .panel { display: grid; gap: 8px; width: min(560px, 100%); max-height: 100%; overflow-y: auto; background: #101728; border-radius: 16px; padding: 14px; border-top: 4px solid var(--taxi) }
+#modes .panel { grid-template-columns: 1fr 1fr } #modes h2, #md-close { grid-column: 1 / -1 } #modes h2 { font-size: 20px }
+#modes .panel button[id^=go] { display: grid; gap: 4px; align-content: center; text-align: left; min-height: 68px; padding: 8px 14px } #modes small { font-size: 12px; font-weight: 500; opacity: .75 }
+#account .panel { width: min(360px, 100%) } #a-role { color: var(--taxi); font-size: 14px } #account dl div { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgb(255 255 255 / .12) } #account dd { font-weight: 700 }
+#a-del { background: none; color: var(--bad); min-height: 36px } #a-out { min-height: 40px } #a-close { min-height: 40px }
+
+/* kirish oynasi */
+#gate { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; padding: 10px max(4vw, env(safe-area-inset-right)) 10px 10px; overflow-y: auto; background: linear-gradient(to left, rgb(5 8 16 / .62), transparent 55%) }
+#gate .brand { position: absolute; left: max(20px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); margin: 0; font-size: clamp(30px, 6vw, 62px); font-weight: 800; font-style: italic; letter-spacing: -.02em; text-shadow: 0 3px 18px rgb(5 8 16 / .7) } #gate .brand b { color: var(--taxi) }
+#g-enter { display: flex; align-items: center; gap: 18px; min-height: 68px; padding: 0 30px; background: var(--taxi); color: #17130a; font-size: 28px; font-weight: 800; font-style: italic; border-radius: 8px; box-shadow: 0 0 0 3px #fff, 0 10px 34px rgb(0 0 0 / .4) } #g-enter:hover { background: #ffd35c } #g-enter i { font-style: normal; letter-spacing: -4px }
+#g-form { display: grid; gap: 7px; width: min(330px, 100%); margin: auto 0; background: rgb(12 18 32 / .96); border-radius: 16px; border-top: 4px solid var(--taxi); padding: 12px 14px }
+#g-form .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } #g-form .tabs button { min-height: 36px; font-size: 14px } #g-form .tabs button[aria-selected=true] { background: var(--white); color: var(--night) }
+#g-form label { display: grid; gap: 2px; font-size: 12px; color: var(--soft) } #g-form input { font: 600 16px/1.2 "Host Grotesk", system-ui, sans-serif; color: #fff; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .22); border-radius: 9px; padding: 8px 10px; -webkit-user-select: text; user-select: text } #g-form input:focus { outline: 2px solid var(--taxi) }
+#g-error { color: var(--bad); font-size: 13px; min-height: 17px; margin: 0 } #g-submit { min-height: 42px } .hint { font-size: 11px; color: var(--soft); margin: 0; text-align: center }
+@media (max-height: 420px) { #g-form label { grid-template-columns: 92px 1fr; align-items: center } #g-form { gap: 5px } #g-error { min-height: 0 } #g-error:empty { display: none } }
+.toast { position: fixed; left: 50%; top: 22%; translate: -50% 0; z-index: 30; margin: 0; padding: 10px 20px; border-radius: 12px; background: var(--taxi); color: #17130a; font-weight: 800; white-space: nowrap; pointer-events: none }
+
+/* bosh sahifadan ochilgan sozlamalar */
+#menu { z-index: 9 } #m-close { justify-self: start } #menu:not(.set) #m-close { display: none } #menu.set #sheet > .row, #menu.set #opts > fieldset:first-child { display: none }
+@media (orientation: portrait) {
+  #home { --card-h: clamp(250px, 36vh, 330px) } #h-cards { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr } #c-drive { grid-column: 1 / -1 }
+  #chips { top: calc(max(8px, env(safe-area-inset-top)) + 54px); right: auto; left: 8px; max-width: 100vw } #left-cards { top: calc(max(6px, env(safe-area-inset-top)) + 104px) } #progress { top: calc(max(8px, env(safe-area-inset-top)) + 104px); width: 52vw }
+  .hcard b, #c-drive b { font-size: 20px } .hcard small { font-size: 10px } #c-drive b, #c-drive i { font-size: 24px }
+  #gate { justify-content: flex-end; align-items: stretch; padding: 16px } #g-enter { justify-content: center } #g-form { margin: 0 auto }
+}
+#home { --card-h: clamp(96px, 29vh, 200px) }
+#menu { background: rgb(8 12 24 / .95) }
+@media (max-height: 560px) {
+  #shop { gap: 4px; padding-top: 5px } #shop-top button { min-height: 30px } #wallet { padding: 3px 10px; font-size: 14px }
+  #spec { width: 250px; padding: 5px 10px } #spec h2 { font-size: 14px } #spec p { display: none } #spec dl { margin: 0 0 4px } #spec dl div { margin-bottom: 2px; font-size: 11px; line-height: 1.2 } #spec i { height: 3px }
+  .paints button { width: 22px; height: 22px; min-height: 22px } .drive { margin-top: 5px; gap: 5px; flex-wrap: nowrap } .drive button { min-height: 28px; padding: 2px 8px; font-size: 11px; white-space: nowrap }
+  #dock { gap: 5px } #dock .cars button { min-height: 32px; padding: 3px 12px; font-size: 14px } #dock .row button { min-height: 36px; font-size: 14px } #dock #credit { max-height: 26px; overflow-y: auto; font-size: 9px; line-height: 1.3 }
+}
+
+.bodring { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; padding: 1px 8px; border-radius: 8px; background: #2f8f1f; border: 1.5px solid #c6ff9e; color: #fff; font-size: 13px; font-style: italic }
+.bodring[hidden], #empty[hidden] { display: none }
+#empty { position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 5; display: grid; gap: 8px; width: min(380px, 94vw); padding: 14px; border-radius: 16px; background: rgb(12 18 32 / .96); border-top: 4px solid var(--taxi) }
+#empty h2 { margin: 0; font-size: 20px; text-align: center } #empty button { min-height: 42px; font-size: 15px } #empty button:disabled { opacity: .45 }
+
+/* yuklanish oynasi */
+#load { position: fixed; inset: 0; left: 0; bottom: 0; translate: none; z-index: 20; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 12px; height: auto; border-radius: 0; white-space: normal; padding: max(9vh, env(safe-area-inset-top)) 24px max(16px, env(safe-area-inset-bottom)); background: radial-gradient(120% 80% at 50% 110%, rgb(255 198 41 / .28), transparent 60%), linear-gradient(160deg, #070b18, #122352 60%, #0a1024); color: #fff; overflow: hidden }
+#load[hidden] { display: none }
+#load::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: repeating-conic-gradient(var(--taxi) 0 25%, #10131c 0 50%) 0 0 / 24px 24px }
+.l-brand { text-align: center } .l-brand h2 { margin: 0; font-size: clamp(42px, min(11vw, 20vh), 110px); font-style: italic; font-weight: 800; letter-spacing: -.03em; line-height: 1; text-shadow: 0 6px 30px rgb(0 0 0 / .5) } .l-brand b { color: var(--taxi) } .l-brand p { margin: 8px 0 0; font-size: 15px; opacity: .8 }
+.l-foot { width: min(560px, 100%); display: grid; gap: 8px }
+.l-road { position: relative; height: 40px; --p: 0% } .l-road #load-bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 8px; border-radius: 4px }
+.l-road svg { position: absolute; bottom: 7px; width: 64px; height: 30px; left: calc((100% - 64px) * var(--k, 0)); left: clamp(0px, calc(var(--p) - 48px), calc(100% - 64px)); transition: left .4s linear; animation: l-bump .45s ease-in-out infinite alternate }
+.l-road .body { fill: #fff } .l-road .glass { fill: #21408f } .l-road .sign { fill: var(--taxi) } .l-road circle { fill: #10131c; stroke: #cfd6e6; stroke-width: 2.5 }
+@keyframes l-bump { to { translate: 0 -1.5px } }
+.l-line { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700 } #load-pct { color: var(--taxi) }
+#load-tip { margin: 4px 0 0; text-align: center; font-size: 13px; opacity: .75; min-height: 18px }
+
+/* kirish oynasi bezagi */
+#gate { background: linear-gradient(to left, rgb(7 11 24 / .85), rgb(7 11 24 / .25) 55%, rgb(7 11 24 / .55)) }
+#gate::before { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-conic-gradient(var(--taxi) 0 25%, #10131c 0 50%) 0 0 / 20px 20px }
+.g-head { position: absolute; left: max(20px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)) } #gate .g-head .brand { position: static; line-height: 1.05 } .g-head p { margin: 4px 0 0; font-size: 14px; font-weight: 700; text-shadow: 0 2px 8px rgb(0 0 0 / .8) }
+#g-enter { animation: g-pulse 1.6s ease-in-out infinite } @keyframes g-pulse { 50% { scale: 1.05 } }
+#g-form { animation: g-in .35s ease-out; border: 1px solid rgb(255 255 255 / .14); border-top: 4px solid var(--taxi); box-shadow: 0 20px 60px rgb(0 0 0 / .5); background: linear-gradient(165deg, rgb(24 38 78 / .97), rgb(9 14 28 / .97)) } @keyframes g-in { from { opacity: 0; translate: 40px 0 } }
+#g-form h3 { margin: 0; font-size: 19px; font-style: italic; text-align: center } #g-submit { background: linear-gradient(#ffd54a, #f5b400); color: #17130a; font-weight: 800; font-size: 17px }
+#g-form #g-eye { justify-self: end; min-height: 22px; padding: 0 4px; background: none; font-size: 12px; color: var(--soft); text-decoration: underline }
+@media (max-height: 420px) { #g-form h3 { display: none } #g-form { gap: 4px; padding: 8px 12px } #g-form .tabs button { min-height: 32px } #g-form input { padding: 6px 10px } #g-submit { min-height: 36px } .g-head p { max-width: 40vw } }
+@media (orientation: portrait) { .g-head p { max-width: 90vw } }
+@media (prefers-reduced-motion: reduce) { #g-enter, #g-form, .l-road svg { animation: none } }
