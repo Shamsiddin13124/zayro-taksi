@@ -165,7 +165,7 @@
   $('go-road').addEventListener('click', () => trip(false)); $('go-race').addEventListener('click', () => trip(true));
   $('m-road').addEventListener('click', () => trip(false)); $('m-race').addEventListener('click', () => trip(true)); $('m-city').addEventListener('click', () => { pause(false); toCity(); }); $('m-garage').addEventListener('click', toGarage);
 
-  Phone.bind({ car,
+  Phone.bind({ car, road: () => trip(false),
     pause: (on) => { if (phase !== 'play' || paused === on || (on && outside())) { if (on && phase === 'play' && outside()) Hud.note(Extra.road ? 'Trassada navigator ishlamaydi' : 'Drift maydonida navigator ishlamaydi', false, 2); return false; } paused = on; Input.play(!on); return true; },
     tow: (s) => { if (outside()) Extra.goCity(); car.place(s.x, s.z, 0); dress(0); cam.yaw = car.yaw; cam.lift = view.shell[13]; stuck = 0; tracks.fill(null); Hud.fade(true); setTimeout(() => Hud.fade(false), 250); } });
 

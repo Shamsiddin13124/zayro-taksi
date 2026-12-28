@@ -27,7 +27,7 @@
   <section id="purse"><b id="money">0</b> so'm<span id="stars"></span></section>
   <nav id="tools" aria-label="O'yin tugmalari">
     <button id="b-cam" type="button" aria-label="Kamerani almashtirish"><svg viewBox="0 0 24 24"><path d="M4 7.5h3l1.6-2.2h6.8L17 7.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
-    <button id="b-phone" type="button" aria-label="Telefon-navigator"><svg viewBox="0 0 24 24"><path d="M8 3h8a1.5 1.5 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 16 21H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3ZM10.500 18h3"/></svg></button>
+    <button id="b-phone" type="button" aria-label="Telefon"><svg viewBox="0 0 24 24"><path d="M8 3h8a1.5 1.5 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 16 21H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3ZM10.500 18h3"/></svg></button>
     <button id="b-signal" type="button" aria-label="Migalka (Y)" hidden><svg viewBox="0 0 24 24"><path d="M5 14h14M7 14l1.5-5h7l1.5 5"/><path d="M9 6.5l-1 1.5M12 5v2M15 6.5l1 1.5"/></svg></button>
     <button id="b-menu" type="button" aria-label="Menyu"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   </nav>
@@ -164,17 +164,19 @@
 
 <div id="turnphone" hidden role="status" aria-live="polite"><div class="ph" aria-hidden="true"></div><p>Telefonni yonboshiga buring</p><small>Oyin gorizontal holatda qulay. Yopish uchun bosing</small></div>
 <!-- telefon-navigator -->
-<section id="phone" hidden role="dialog" aria-modal="true" aria-label="Telefon-navigator">
+<section id="phone" hidden role="dialog" aria-modal="true" aria-label="Telefon">
   <div id="ph-body">
-    <div id="ph-screen"><canvas id="ph-map" role="img" aria-label="Shahar xaritasi: borish joyini bosing"></canvas><p>Xaritaga bosib joy belgilang</p></div>
-    <aside>
-      <b id="ph-batt"></b>
-      <button type="button" id="ph-near" class="main"></button>
-      <button type="button" id="ph-tow">Evakuator: 1% = 3 000 so'm</button>
-      <button type="button" id="ph-cancel">Yo'lni bekor qilish</button>
-      <div id="ph-list"></div>
-      <button type="button" id="ph-close">Yopish</button>
-    </aside>
+    <header id="ph-top"><button type="button" id="ph-back" aria-label="Orqaga" hidden>‹</button><b id="ph-title"></b><span id="ph-batt"></span><button type="button" id="ph-close" aria-label="Yopish">✕</button></header>
+    <div id="ph-page">
+      <div id="ph-apps"></div>
+      <div id="ph-tash" hidden>
+        <div class="acts"><button type="button" id="ph-near" class="main"></button><button type="button" id="ph-tow">Evakuator</button><button type="button" id="ph-cancel">Yo'lni bekor qilish</button></div>
+        <canvas id="ph-map" role="img" aria-label="Toshkent xaritasi: borish joyini bosing"></canvas>
+        <p class="tip">Xaritaga bosing yoki ro'yxatdan tanlang</p>
+        <div id="ph-list"></div>
+      </div>
+      <div id="ph-view" hidden></div>
+    </div>
   </div>
 </section>
 
@@ -228,5 +230,6 @@
 <script src="home.js"></script>
 <script src="cops.js"></script>
 <script src="drift.js"></script>
+<script src="apps.js"></script>
 </body>
 </html>

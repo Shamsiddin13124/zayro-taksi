@@ -9,7 +9,7 @@ const Extra = (() => {
   const shop = { owned: [], up: {}, tank: {}, bonus: false, gift: '', level: 1 };
   const keep = () => { if (!Auth.user) return; try { localStorage.setItem(Auth.key('zayro-garaj'), JSON.stringify(shop)); } catch (e) { /* xotira yopiq */ } };
   const load = () => { // joriy akkauntning garaji. Admin: hamma mashina ochiq
-    Object.assign(shop, { owned: ['byd', 'gentra'], up: {}, tank: {}, bonus: false, gift: '', level: 1 });
+    Object.assign(shop, { owned: ['byd', 'gentra'], up: {}, tank: {}, bonus: false, gift: '', level: 1, flat: {}, homes: [], home: '', bag: {}, rentAt: 0, dep: 0, depAt: 0, seen: [] });
     try { Object.assign(shop, JSON.parse(localStorage.getItem(Auth.key('zayro-garaj')) || '{}')); } catch (e) { /* xotira yopiq */ }
     if (!Auth.user) return;
     if (!shop.bonus) { shop.bonus = true; Job.save.money += 200000; Job.keep(); }

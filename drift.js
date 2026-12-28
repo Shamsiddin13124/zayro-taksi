@@ -32,7 +32,7 @@ const Drift = (() => {
   const step0 = Extra.step;
   Extra.step = (car, dt) => { // har kadrda: balon ta'siri (tortish va ushlash) va drift zonasi
     const f = flats()[Extra.id];
-    car.pull = f ? f.side * SIDE : 0; car.grip = (on ? .62 : 1) * (f ? .86 : 1);
+    car.pull = f ? f.side * SIDE : 0; car.grip = (on ? .62 : 1) * (f ? .86 : 1) * (Life.grip || 1);
     if (on) { zone(car, dt); return false; }
     return step0(car, dt);
   };
@@ -49,11 +49,10 @@ const Drift = (() => {
   const gc = Extra.goCity, gr = Extra.goRoad;
   Extra.goCity = () => { stop(); gc(); };
   Extra.goRoad = (...a) => { stop(); return gr(...a); };
-  // Evakuator: chaqirilganda DAF LF avtovoz mashina oldidan kelib, orqaga qarab turadi (taxminan 4.5 s)
-  const evac0 = Extra.evac; let towT0 = -1; // evakuator avtovozi: chaqirilganda 4.5 s davomida ko'rinadi
-  Extra.evac = (car) => { towT0 = 1; setTimeout(() => { towT0 = -1; }, 6000); return evac0(car); };
-  const scene1 = Extra.scene; // avtovoz: tashqi o'ram, mashina oldida 10 m
-  Extra.scene = (car, T) => { const L = scene1(car, T); if (towT0 >= 0) L.push({ s: 'tow', shape: Shapes.tow, m: T3.heading(car.p[0] - 10, 0, car.p[2], car.yaw + Math.PI) }); return L; };
+  // Evakuator: mashinani shoxobchaga tushirgach, DAF LF avtovoz oldinda 3 s turadi va yo'l bo'ylab jo'nab ketadi
+  const evac0 = Extra.evac, scene1 = Extra.scene; let tow = null;
+  Extra.evac = (car) => { const s = evac0(car); tow = { x: s.x + 11, z: s.z, t0: null }; return s; };
+  Extra.scene = (car, T) => { const L = scene1(car, T); if (tow) { if (tow.t0 === null) tow.t0 = T; const t = T - tow.t0, k = max(0, t - 3); if (t > 9) tow = null; else L.push({ s: 'tow', shape: Shapes.tow, m: T3.heading(tow.x + 1.6 * k * k, 0, tow.z, 0) }); } return L; };
   const repair = () => { delete flats()[Extra.id]; Extra.keep(); };
 
   // --- ulanishlar va ko'rsatma ---
