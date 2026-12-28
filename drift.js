@@ -50,6 +50,11 @@ const Drift = (() => {
   const gc = Extra.goCity, gr = Extra.goRoad;
   Extra.goCity = () => { stop(); gc(); };
   Extra.goRoad = (...a) => { stop(); return gr(...a); };
+  // Evakuator: chaqirilganda DAF LF avtovoz mashina oldidan kelib, orqaga qarab turadi (taxminan 4.5 s)
+  const evac0 = Extra.evac; let towT0 = -1; // evakuator avtovozi: chaqirilganda 4.5 s davomida ko'rinadi
+  Extra.evac = (car) => { towT0 = 1; setTimeout(() => { towT0 = -1; }, 6000); return evac0(car); };
+  const scene1 = Extra.scene; // avtovoz: tashqi o'ram, mashina oldida 10 m
+  Extra.scene = (car, T) => { const L = scene1(car, T); if (towT0 >= 0) L.push({ s: 'tow', shape: Shapes.tow, m: T3.heading(car.p[0] - 10, 0, car.p[2], car.yaw + Math.PI) }); return L; };
   const repair = () => { delete flats()[Extra.id]; Extra.keep(); };
 
   // --- ulanishlar va ko'rsatma ---
