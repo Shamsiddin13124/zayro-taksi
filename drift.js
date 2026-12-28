@@ -14,7 +14,7 @@ const Drift = (() => {
     if (Game.phase === 'ready') Game.begin('free');
     if (Game.phase !== 'play') return;
     Job.mode('free'); on = true; heat = 0; score = 0; Phone.cancel(); Game.car.place(A.x, A.z + 60, 0); Game.cam.yaw = 0; $('map').style.visibility = 'hidden';
-    $('race').hidden = false; Hud.note('Drift maydoni: gazni bosing, qo\'l tormozi va rul bilan buring', false, 4);
+    Hud.show('talk', false); $('race').hidden = false; Hud.note('Drift maydoni: tezlik oling, keyin gazni bosib rulni burang', false, 4);
   };
   const stop = () => { if (!on) return; on = false; $('race').hidden = true; };
   const burst = (car) => { // balon yorildi: mashina o'sha tomonga tortadi, ta'mirlash narxi 500 000
@@ -26,13 +26,13 @@ const Drift = (() => {
     if (x < x0 || x > x1 || z < z0 || z > z1) { car.p[0] = clamp(x, x0, x1); car.p[2] = clamp(z, z0, z1); car.v[0] *= .3; car.v[2] *= .3; if ((warnT -= dt) <= 0) { warnT = 2; Hud.note('Zona chegarasi: qaytib keling', true, 1.4); } }
     const rear = [car.wheels[2], car.wheels[3]], sl = (rear[0].touch ? rear[0].slide : 0) + (rear[1].touch ? rear[1].slide : 0), slide = sl / 2, kmh = hypot(car.v[0], car.v[2]) * 3.6;
     if (slide > 3.5 && kmh > 15) { heat += dt; score += slide * dt; } else heat = max(0, heat - dt * .5);
-    if (!flatNow() && heat > 9 && random() < dt * .35 * (heat - 9)) burst(car);
-    $('race').textContent = 'Drift: ' + floor(score) + ' ball' + (slide > 3.5 ? ' · sirpanish' : '') + (flatNow() ? ' · balon yorilgan' : '');
+    if (!flatNow() && heat > 25 && random() < dt * .12 * (heat - 25)) burst(car);
+    $('race').textContent = 'Drift: ' + floor(score) + ' ball' + (flatNow() ? ' · balon yorilgan' : ' · balon qizishi ' + min(100, floor(heat * 4)) + '%');
   };
   const step0 = Extra.step;
   Extra.step = (car, dt) => { // har kadrda: balon ta'siri (tortish va ushlash) va drift zonasi
     const f = flats()[Extra.id];
-    car.pull = f ? f.side * SIDE : 0; car.grip = (on ? .62 : 1) * (f ? .86 : 1) * (Life.grip || 1);
+    car.pull = f ? f.side * SIDE : 0; car.skate = on; car.grip = (on ? .85 : 1) * (f ? .86 : 1) * (Life.grip || 1);
     if (on) { zone(car, dt); return false; }
     return step0(car, dt);
   };

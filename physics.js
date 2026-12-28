@@ -39,7 +39,7 @@ const Physics = (() => {
       const S = this.spec, g = this.world.ground(x, z);
       this.p = [x, g + S.cg, z]; this.q = [0, sin(-yaw / 2), 0, cos(-yaw / 2)]; this.v = [cos(yaw) * speed, 0, sin(yaw) * speed]; this.w = [0, 0, 0];
       this.gas = this.pedal = this.steer = this.hold = 0; this.rpm = S.idle; this.gear = 1; this.shift = null; this.dwell = 0; this.lockup = 0; this.cut = 0; this.load = 0; this.alive = true;
-      this.pull = 0; this.power = 1; this.acc = [0, 0, 0]; this.air = 0; this.scrape = 0; this.esc = 0; this.abs = 0; this.time = 0; this.phase = 0;
+      this.sk = 0; this.pull = 0; this.power = 1; this.acc = [0, 0, 0]; this.air = 0; this.scrape = 0; this.esc = 0; this.abs = 0; this.time = 0; this.phase = 0;
       const L = S.front + S.rear;
       for (const w of this.wheels) {
         w.x = w.front ? S.front : -S.rear; w.z = w.side * S.half; w.stat = S.mass * G * (w.front ? S.rear : S.front) / L / 2; w.c = w.stat / S.spring[w.front ? 0 : 1]; w.c0 = w.c;
@@ -69,7 +69,9 @@ const Physics = (() => {
       // rul: katta tezlikda burchak shina ko'tara oladigan darajada cheklanadi, sirpanganda g'ildiraklar yo'nalishga qarab turadi
       const g = this.grip * SURFACE[this.wheels[0].surface].grip, side = u > 3 ? Math.atan2(this.v[0] * this.R[0] + this.v[2] * this.R[2] + this.spin() * S.front, u) : 0;
       const limit = min(S.lock, atan(L * 8.6 * g / max(v * v, 1)) + .105 * (S.turbo ? min(1, 25 / max(v, 1)) : 1)), assist = side * clamp((v - 4) / 6, 0, 1) * (I.free ? 0 : .82);
-      const want = clamp(I.steer * limit + clamp(assist, -.5, .5), -S.lock, S.lock), rate = mix(2.6, 1.5, clamp(v / 40, 0, 1)) * (abs(want) < abs(this.steer) ? 1.6 : 1), move = (want - this.steer) * (1 - Math.exp(-dt * 13));
+      const vs = this.v[0] * this.R[0] + this.v[2] * this.R[2], bend = v > 2 ? Math.atan2(-vs, abs(u)) : 0; // bend: kuzov yo'nalishi harakatdan qancha o'ngga qaragan
+      const slideOn = this.skate && u > 0 && v > 6 && (abs(I.steer) > .3 && (I.gas > .1 || I.hand > .5) || this.sk > .1 && (abs(bend) > .12 || abs(I.steer) > .15)); this.sk = this.skate ? clamp(this.sk + (slideOn ? 2.6 : -2) * dt, 0, 1) : 0;
+      const want = clamp(mix(I.steer * limit + clamp(assist, -.5, .5), -bend * .85, this.sk), -S.lock, S.lock), rate = mix(2.6, 1.5, clamp(v / 40, 0, 1)) * (abs(want) < abs(this.steer) ? 1.6 : 1), move = (want - this.steer) * (1 - Math.exp(-dt * 13));
       this.steer += clamp(move, -rate * dt, rate * dt);
     }
     spin() { return -this.w[1]; } // o'ngga burilish musbat
@@ -111,7 +113,7 @@ const Physics = (() => {
       const turbine = (W[0].spin + W[1].spin) / 2 * ratio, we = this.rpm * PI / 30; this.gearbox(dt, turbine);
       if (this.cut > 0) this.cut -= dt; else if (this.rpm > S.redline) this.cut = .07;
       let gas = this.gas * (this.cut > 0 ? 0 : 1) * (sh && !sh.dir ? 1 - .55 * sin(PI * blend) : 1);
-      const skid = max(W[0].slip, W[1].slip); if (this.aid.esc && I.hand < .5 && skid > .16 && fast > 1.5) gas *= clamp(1 - (skid - .16) * 5, .15, 1); // shatakka tushsa, gaz kamayadi
+      const skid = max(W[0].slip, W[1].slip); if (this.aid.esc && !this.skate && I.hand < .5 && skid > .16 && fast > 1.5) gas *= clamp(1 - (skid - .16) * 5, .15, 1); // shatakka tushsa, gaz kamayadi
       const top = curve(S.torque, this.rpm) * this.power, fric = 9 + this.rpm * .0046, idle = clamp((S.idle + 25 - this.rpm) * .45, 0, 60); // sovuq turishda aylanishni ushlab turadi
       const engine = this.alive ? top * gas - fric * (1 - gas) * clamp((this.rpm - 500) / 400, 0, 1) + idle * (1 - gas) : -fric; this.load = this.alive ? gas : 0;
       const sr = we > 1 ? turbine / we : 0, drive = neutral ? 0 : 1; let pump, out;
@@ -130,7 +132,7 @@ const Physics = (() => {
 
       // --- ESC: mashina ko'zda tutilganidan ko'p yoki kam burilsa, bitta g'ildirak tormozlanadi ---
       const yawing = -(w[0] * U[0] + w[1] * U[1] + w[2] * U[2]), L = S.front + S.rear; let escL = 0, escR = 0, escBack = 0;
-      if (this.aid.esc && u > 6 && I.hand < .3) { const cap = 8.8 * this.grip / u, ref = clamp(u * tan(this.steer) / (L * (1 + u * u / 560)), -cap, cap), e = yawing - ref, over = e * sign(yawing); if (over > .14 && abs(yawing) > .1) { const b = min(1, (over - .14) * 4.5); if (yawing > 0) escL = b; else escR = b; } else if (over < -.16 && abs(ref) > .12) escBack = min(1, (-over - .16) * 2); }
+      if (this.aid.esc && !this.skate && u > 6 && I.hand < .3) { const cap = 8.8 * this.grip / u, ref = clamp(u * tan(this.steer) / (L * (1 + u * u / 560)), -cap, cap), e = yawing - ref, over = e * sign(yawing); if (over > .14 && abs(yawing) > .1) { const b = min(1, (over - .14) * 4.5); if (yawing > 0) escL = b; else escR = b; } else if (over < -.16 && abs(ref) > .12) escBack = min(1, (-over - .16) * 2); }
       this.esc = max(escL, escR, escBack);
 
       // --- g'ildiraklar ---
@@ -187,10 +189,17 @@ const Physics = (() => {
 
       // --- turbo (o'yin rejimi): har mashinaning 100 gacha vaqti va eng katta tezligi spec.turbo da ---
       const T = S.turbo;
-      if (T && ground >= 2 && I.hand < .5 && this.gear > 0) {
+      if (T && !this.skate && ground >= 2 && I.hand < .5 && this.gear > 0) {
         let d = 0; if (I.gas > .05 && I.brake < .05) d = min(((u < 100 / 3.6 ? 100 / 3.6 / T.to100 : T.after) + S.drag * u * u / m) * I.gas * dt, max(0, T.top / 3.6 - u)); else if (I.brake > .05 && u > 2) d = -min(T.stop * I.brake * dt, u - 2);
         if (d || (I.gas > .05 && u > 40)) { for (let i = 0; i < 3; i++) v[i] += F[i] * d; for (const q of W) { q.spin = (u + d) / r; q.k = 0; } }
         if (u > 25 && v[1] > 0) v[1] *= .9; // katta tezlikda yerdan uzilmasin
+      }
+
+      // --- drift maydoni: rul burchakni, gaz tezlikni ushlaydi; kuzov harakat yo'nalishiga qiya holda silliq aylanadi ---
+      const flat = hypot(v[0], v[2]); if (this.sk > 0 && ground >= 3 && flat > 3) {
+        const c = this.sk, dx = v[0] / flat, dz = v[2] / flat, bend = Math.atan2(-(v[0] * R[0] + v[2] * R[2]), v[0] * F[0] + v[2] * F[2]), side = I.steer * 7 * min(1, flat / 9), ahead = I.brake > .1 ? -6 * I.brake : I.gas > .1 ? clamp((15 - flat) * 1.2, -3, 4) : -1.6;
+        const ex = ahead * dx - side * dz - fx / m, ez = ahead * dz + side * dx - fz / m; fx += ex * m * c; fz += ez * m * c;
+        const aim = side / flat + 3 * (clamp(I.steer * .78 * (1 + .2 * I.hand), -.95, .95) - bend), J1 = S.inertia[1] * m / S.mass, more = (-(aim - yawing) * 9 * J1 - (tx * U[0] + ty * U[1] + tz * U[2])) * c; tx += U[0] * more; ty += U[1] * more; tz += U[2] * more;
       }
 
       // --- harakat tenglamalari ---
