@@ -105,31 +105,12 @@ const Shapes = (() => {
   for (let i = 0; i <= 18; i++) bazaar.push([23 * cap(i / 18), 5.4 + 15.5 * i / 18]);
   bazaar.push([1.6, 20.95], [1.5, 22.6], [1.75, 22.7], [.9, 23.6], [.02, 24.4]);
 
-  // --- odam: gavda, oyoq va qo'llar egiladi (shaderda), vC = a'zo raqami, mato turi ---
-  const person = (style, fine) => part(() => {
-    const seg = fine ? 12 : 6, loft = (rings, bone, cloth, at = [0, 0]) => sheet(seg, rings.length - 1, (u, v) => { const [y, a, b, dx = 0, dz = 0] = rings[round(v * (rings.length - 1))], t = 2 * PI * u; return [at[0] + dx + b * cos(t), y, at[1] + dz + a * sin(t)]; }, 58, [bone, cloth, 0]); // x: oldinga, z: yonga
-    const dress = style === 1;
-    loft(dress ? [[.93, .150, .115], [1.02, .128, .100], [1.16, .150, .112], [1.28, .168, .122], [1.38, .178, .110], [1.45, .120, .085], [1.49, .055, .055]] : [[.86, .160, .110], [.95, .158, .112], [1.05, .150, .105], [1.18, .168, .115], [1.30, .190, .122], [1.40, .200, .108], [1.46, .130, .085], [1.50, .058, .058]], 0, 1);
-    if (dress) loft([[1.0, .132, .104], [.90, .165, .130], [.74, .200, .165], [.56, .225, .195], [.44, .235, .205]], 8, 1);
-    for (const s of [-1, 1]) {
-      const leg = [[.90, .088, .092], [.74, .080, .086], [.56, .062, .068], [.48, .058, .062], [.36, .058, .062], [.20, .044, .048], [.09, .040, .046]];
-      loft(leg, s < 0 ? 1 : 2, dress ? 0 : 2, [0, s * .085]); blob([.045, .045, s * .085], [.135, .05, .048], 2.6, 58, [s < 0 ? 1 : 2, 3, 0], fine ? 10 : 6);
-      loft([[1.462, .020, .036, 0, -s * .060], [1.445, .044, .050, 0, -s * .036], [1.405, .050, .054, 0, -s * .012], [1.34, .049, .053], [1.24, .043, .046], [1.12, .038, .040], [1.02, .034, .036], [.92, .028, .031]], s < 0 ? 3 : 4, 1, [0, s * .208]); blob([.01, .87, s * .208], [.035, .06, .025], 2, 58, [s < 0 ? 3 : 4, 0, 0], fine ? 8 : 6);
-    }
-    loft([[1.46, .052, .054], [1.56, .048, .050]], 5, 0, [.008, 0]); blob([.018, 1.635, 0], [.098, .122, .078], 2.1, 58, [5, 0, 0], fine ? 14 : 8); // bosh
-    if (style === 2) { sheet(fine ? 14 : 8, 3, (u, v) => { const t = 2 * PI * u, r = [.108, .103, .092, .001][round(v * 3)], y = [1.665, 1.735, 1.755, 1.758][round(v * 3)]; return [.008 + r * cos(t), y, r * .92 * sin(t)]; }, 58, [5, 6, 0]); } // do'ppi
-    sheet(fine ? 14 : 8, fine ? 7 : 4, (u, v) => { const t = 2 * PI * u, a = v * (dress ? 2.15 : 1.75), k = dress ? 1.10 : 1.06, back = max(0, -cos(t)); return [-.004 + .103 * k * sin(a) * cos(t) * (cos(t) > .35 && a > 1.05 ? .86 : 1) - .018 * back, 1.642 + .128 * k * cos(a) - (dress ? .10 * back * v : 0), .086 * k * sin(a) * sin(t)]; }, 58, [5, 4, 0]); // soch
-  });
-
   // --- mashina ichida o'tirgan odam: chanoq y = .90 da, oldi +x ---
   const lean = (y) => -max(0, y - .9) * .06;
   const torso = part(() => { const rings = [[.84, .14, .10], [.95, .158, .112], [1.05, .150, .105], [1.18, .168, .115], [1.30, .190, .122], [1.40, .200, .108], [1.46, .130, .085], [1.50, .058, .058]]; sheet(14, rings.length - 1, (u, v) => { const [y, a, b] = rings[round(v * (rings.length - 1))], t = 2 * PI * u; return [lean(y) + b * cos(t), y, a * sin(t)]; }, 58, [0, 1, 0]); rod([lean(1.46), 1.46, 0], [-.01, 1.57, 0], .052, .047, 58, [0, 0, 0], 10); });
   const legs = (skirt) => part(() => { const c = skirt ? 1 : 2; for (const s of [-1, 1]) { rod([-.01, .90, s * .09], [.40, .93, s * .12], .088, .062, 58, [0, c, 0], 10); blob([.40, .93, s * .12], [.064, .064, .064], 2, 58, [0, c, 0], 10); rod([.40, .93, s * .12], [.64, .56, s * .12], .060, .042, 58, [0, c, 0], 10); blob([.70, .54, s * .12], [.11, .045, .052], 2.6, 58, [0, 3, 0], 10); } blob([-.02, .89, 0], [.13, .10, .17], 2.4, 58, [0, c, 0], 12); });
-  const sitHead = (style) => part(() => { const dress = style === 1; blob([.018, 1.635, 0], [.098, .122, .078], 2.1, 58, [5, 0, 0], 18); for (const s of [-1, 1]) blob([.01, 1.63, s * .08], [.018, .03, .012], 2, 58, [0, 0, 0], 8); blob([.115, 1.622, 0], [.018, .024, .016], 2, 58, [0, 0, 0], 8);
-    if (style === 2) sheet(14, 3, (u, v) => { const t = 2 * PI * u, r = [.108, .103, .092, .001][round(v * 3)], y = [1.665, 1.735, 1.755, 1.758][round(v * 3)]; return [.008 + r * cos(t), y, r * .92 * sin(t)]; }, 58, [5, 6, 0]);
-    sheet(16, 8, (u, v) => { const t = 2 * PI * u, a = v * (dress ? 2.15 : 1.75), k = dress ? 1.10 : 1.06, back = max(0, -cos(t)); return [-.004 + .103 * k * sin(a) * cos(t) * (cos(t) > .35 && a > 1.05 ? .86 : 1) - .018 * back, 1.642 + .128 * k * cos(a) - (dress ? .10 * back * v : 0), .086 * k * sin(a) * sin(t)]; }, 58, [5, 4, 0]); });
-  const bone = (r0, r1, cloth) => part(() => { sheet(10, 1, (u, v) => { const r = mix(r0, r1, v), t = 2 * PI * u; return [v, 1 + r * cos(t), r * sin(t)]; }, 58, [0, cloth, 0]); for (const [x, r] of [[0, r0], [1, r1]]) sheet(10, 4, (u, v) => { const t = 2 * PI * u, a = PI * v; return [x + r * 2.2 * cos(a), 1 + r * sin(a) * cos(t), r * sin(a) * sin(t)]; }, 58, [0, cloth, 0]); });
-  const sit = { torso, legs: [legs(false), legs(true)], head: [0, 1, 2].map(sitHead), upper: bone(.050, .040, 1), fore: bone(.040, .028, 1), hand: part(() => { blob([.5, 1, 0], [.62, .022, .040], 2.4, 58, [0, 0, 0], 10); }) };
+  const bone = (r0, r1, cloth, limb) => part(() => { sheet(10, 1, (u, v) => { const r = mix(r0, r1, v), t = 2 * PI * u; return [v, 1 + r * cos(t), r * sin(t)]; }, 58, [limb, cloth, 0]); for (const [x, r] of [[0, r0], [1, r1]]) sheet(10, 4, (u, v) => { const t = 2 * PI * u, a = PI * v; return [x + r * 2.2 * cos(a), 1 + r * sin(a) * cos(t), r * sin(a) * sin(t)]; }, 58, [limb, cloth, 0]); });
+  const sit = { torso, legs: [legs(false), legs(true)], head: Array.from({ length: Folk.count }, (_, s) => Folk.top(s)), upper: bone(.050, .040, 1, 7), fore: bone(.040, .028, 1, 3), hand: part(() => { blob([.5, 1, 0], [.62, .022, .040], 2.4, 58, [0, 0, 0], 10); }) };
   // yuklar: (0,0,0) tagining markazi
   const cargo = {
     case: part(() => { slab([0, .28, 0], [.20, .28, .11], .05, 58, [0, 1, 0], 24); for (const s of [-1, 1]) rod([s * .07, .55, 0], [s * .07, .70, 0], .012, .012, 58, [0, 4, 0], 6); rod([-.07, .70, 0], [.07, .70, 0], .016, .016, 58, [0, 4, 0], 6); for (const s of [-1, 1]) blob([s * .14, .02, 0], [.035, .03, .05], 2, 58, [0, 4, 0], 8); box([0, .28, 0], [.205, .02, .115], 58, [0, 4, 0]); }),
@@ -141,7 +122,8 @@ const Shapes = (() => {
   };
 
   const RED = [.62, .035, .025], WHITE = [.78, .78, .76], ORANGE = [.85, .20, .02], WOOD = [.34, .20, .10], GREEN = [.05, .16, .10], BLACK = [.03, .03, .032];
-  const catalog = {
+  const plate = part(() => { box([-.006, 0, 0], [.006, .0625, .280], 0, [.02, .02, .022]); face([[.002, -.0595, .276], [.002, -.0595, -.276], [.002, .0595, -.276], [.002, .0595, .276]], [1, 0, 0], 64, [[0, 1, 0], [1, 1, 0], [1, 0, 0], [0, 0, 0]]); }); // davlat raqami: yuzi +x ga qaragan
+  const catalog = { plate,
     rnd, trees, BASE, FLOOR,
     front: [house(5, 3, 9, 'flat'), house(5, 2, 8, 'shop'), house(3, 2, 8, 'old'), house(4, 3, 9, 'shop'), house(4, 2, 8, 'flat'), house(5, 3, 9, 'brick')],
     back: [house(6, 4, 10, 'flat'), house(4, 5, 11, 'brick'), house(5, 4, 10, 'brick')],
@@ -235,7 +217,7 @@ const Shapes = (() => {
     }),
     clock: part(() => { box([0, 13, 0], [3.4, 13, 3.4], 0, [.60, .53, .42], true); box([0, 26.3, 0], [3.9, .35, 3.9], 0, PALE); box([0, 28.4, 0], [2.7, 1.9, 2.7], 0, [.60, .53, .42]); spin([[3.4, 30.3], [2.2, 32], [.2, 36], [.02, 38]], 46, W, 8); for (const [n, u] of [[[0, 0, 1], [1, 0, 0]], [[0, 0, -1], [-1, 0, 0]], [[1, 0, 0], [0, 0, -1]], [[-1, 0, 0], [0, 0, 1]]]) face([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [n[0] * 3.46 + u[0] * a * 2.3, 22 + b * 2.3, n[2] * 3.46 + u[2] * a * 2.3]), n, 63, [[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]]); }),
     sit, cargo,
-    people: [0, 1, 2].map((s) => ({ near: person(s, true), far: person(s, false) }))
+    people: Array.from({ length: Folk.count }, (_, s) => ({ near: Folk.make(s, true), far: Folk.make(s, false) }))
   };
   for (const k of ['portal', 'wing', 'dome', 'tower', 'bazaar', 'sign', 'flock', 'lens', 'stopSign', 'shelter', 'board', 'barrier', 'melon', 'melonFar', 'ramp', 'basin', 'telecom', 'clock', 'ring']) catalog[k].rare = true; // kam uchraydigan turlar alohida shaderda
   for (const g of catalog.glass) g.wall.glass = true;

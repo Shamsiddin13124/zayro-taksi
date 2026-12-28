@@ -26,24 +26,45 @@ precision highp float; precision highp int;
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aU; layout(location=3) in vec4 aV;
 uniform mat4 uVP; out vec3 vW, vN; out vec4 vU; flat out vec4 vV;
 void main() { vW = aP; vN = aN; vU = aU; vV = aV; gl_Position = uVP * vec4(aP, 1.); }`;
-  // odamlar: oyoq va qo'llar yurishga mos egiladi. iB.z qadam fazasi, iB.w qadam kuchi (manfiy: qo'l ko'tarib turibdi)
+  // odamlar: suyaklar yurishga mos egiladi. iB.y qiyofa, iB.z qadam fazasi, iB.w qadam kuchi (manfiy: qo'l ko'tarib turibdi)
   const VS_FOLK = `#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; layout(location=3) in float aK;
 layout(location=4) in mat4 iM; layout(location=8) in vec4 iA; layout(location=9) in vec4 iB;
 uniform mat4 uVP; out vec3 vW, vN, vO, vC, vM; flat out int vK; flat out vec4 vI; flat out vec4 vJ;
 void bend(inout vec3 p, inout vec3 n, float y, float a) { float c = cos(a), s = sin(a); p.y -= y; p.xy = vec2(p.x * c - p.y * s, p.x * s + p.y * c); p.y += y; n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
+void yaw(inout vec3 p, inout vec3 n, float a) { float c = cos(a), s = sin(a); p.xz = vec2(p.x * c - p.z * s, p.x * s + p.z * c); n.xz = vec2(n.x * c - n.z * s, n.x * s + n.z * c); }
+float bell(float x, float w) { return exp(-x * x / (w * w)); }
+// t: qadam davri 0..1, 0 da tovon yerga tegadi, 0,6 gacha oyoq yerda. Natija: son, tizza va oyoq kafti burchagi
+vec3 leg(float t, float g) {
+  float h = (t < .6 ? 1. - t / .3 : smoothstep(0., 1., (t - .6) / .4) * 2. - 1.) * .44 + .03;
+  float k = .16 * bell(t - .13, .08) + 1.02 * bell(t - .73, .115), f = .27 * (bell(t, .06) + bell(t - 1., .09)) - .72 * smoothstep(.36, .62, t) * (1. - smoothstep(.64, .86, t));
+  return vec3(h * g, k * min(g, 1.7) + .03, f * min(g, 1.));
+}
+float tall(vec3 l) { return .40 * cos(l.x) + .415 * cos(l.x - l.y) + .150 * sin(max(-l.z, 0.)) + .055 * sin(max(l.z, 0.)); } // shu oyoqda turganda tos balandligi
 void main() {
-  vec3 p = aP, n = aN; float f = iB.z, md = iB.w < -5. ? floor(-iB.w / 10.) : 0., g = md > 0. ? -iB.w - 10. * md : max(iB.w, 0.), up = md > 0. ? 0. : max(-iB.w, 0.); int b = int(aC.x + .5);
-  if (b == 1 || b == 2) { float h = f + (b == 2 ? 3.14159 : 0.), knee = max(0., sin(h - .9)) * 1.05 * g; if (p.y < .60) bend(p, n, .50, -knee * smoothstep(.58, .46, aP.y)); bend(p, n, .90, sin(h) * .52 * g); }
-  if (b == 3 || b == 4) { float h = f + (b == 3 ? 3.14159 : 0.), wave = b == 4 ? up : 0.; bool both = md == 1. || md == 2.;
-    if (both) { if (p.y < 1.24) bend(p, n, 1.14, md == 1. ? .95 : .30); bend(p, n, 1.42, md == 1. ? .32 : 1.15); }
-    else if (md == 3. && b == 4) {}
-    else if (wave > 0.) { float a = wave * (2.55 + .10 * sin(f * 1.7)); if (aP.y < 1.14) { float e = wave * .48 * sin(f * 1.7 + .5), c = cos(e), s = sin(e); vec2 q = vec2(p.z - .208, p.y - 1.14); p.z = .208 + q.x * c - q.y * s; p.y = 1.14 + q.x * s + q.y * c; n.zy = vec2(n.z * c - n.y * s, n.z * s + n.y * c); } float c = cos(a), s = sin(a); vec2 q = vec2(p.z - .20, p.y - 1.42); p.z = .20 + q.x * c - q.y * s; p.y = 1.42 + q.x * s + q.y * c; n.zy = vec2(n.z * c - n.y * s, n.z * s + n.y * c); }
-    else { if (p.y < 1.24) bend(p, n, 1.14, (.30 + .25 * sin(h)) * g); bend(p, n, 1.42, sin(h) * .46 * g); } }
-  if (md == 2. && b != 1 && b != 2 && b != 8 && aP.y > .93) bend(p, n, .93, -.5);
-  if (b == 8) { p.x += sin(f) * .05 * g * (1. - p.y); }
-  p.y += abs(sin(f)) * .025 * g; vec4 w = iM * vec4(p, 1.); vK = 58; vI = iA; vJ = iB; vW = w.xyz; vN = mat3(iM) * n; vO = aP; vC = aC; vM = aN; gl_Position = uVP * w;
+  vec3 p = aP, n = aN; float f = iB.z, md = iB.w < -5. ? floor(-iB.w / 10.) : 0., g = md > 0. ? -iB.w - 10. * md : max(iB.w, 0.), up = md > 0. ? 0. : max(-iB.w, 0.), calm = 1. - min(g, 1.), s = iA.a, t = fract(f / 6.2831853), y = aP.y; int b = int(aC.x + .5);
+  if (md > 3.5) { vec4 w = iM * vec4(p, 1.); vK = 58; vI = iA; vJ = iB; vW = w.xyz; vN = mat3(iM) * n; vO = aP; vC = aC; vM = aN; gl_Position = uVP * w; return; } // mashinada o'tirgan odam: gavdasi tayyor
+  vec3 A = leg(t, g), B = leg(fract(t + .5), g); float c = cos(6.2831853 * t), fat = mix(.94, 1.12, fract(s * 5.3));
+  if (b == 0 || b == 8) { p.xz *= mix(1., fat, smoothstep(1.47, 1.36, y)); p.x += .004 * sin(f * 1.6) * calm * bell(y - 1.27, .13) * step(0., p.x); }
+  if (b == 5) p.z *= mix(.955, 1.045, fract(s * 13.7));
+  if (b == 1 || b == 2) {
+    vec3 L = b == 1 ? A : B; float w = smoothstep(.135, .075, y); bend(p, n, .085, (L.z - L.x + L.y) * w * step(.001, g)); bend(p, n, .50, -L.y * smoothstep(.57, .43, y)); bend(p, n, .90, L.x * smoothstep(.99, .87, y));
+  } else if (b == 0 || b == 8) { // etak va ko'ylak uchi sonlarga ergashadi
+    float w = smoothstep(.98, .84, y); if (w > 0.) { float side = smoothstep(-.07, .07, p.z), front = smoothstep(-.05, .05, p.x), a = mix(mix(A.x, B.x, side), mix(min(A.x, B.x), max(A.x, B.x), front), .62); bend(p, n, .92, a * w * mix(.92, .74, smoothstep(.8, .4, y))); }
+  } else if (b == 3 || b == 4) {
+    float q = b == 3 ? -c : c, sd = b == 3 ? -1. : 1., wave = b == 4 ? up : 0.; p.z *= mix(1., fat, .8);
+    if (md == 1. || md == 2.) { bend(p, n, 1.14, (md == 1. ? .95 : .30) * smoothstep(1.21, 1.07, y)); bend(p, n, 1.42, (md == 1. ? .32 : 1.15) * smoothstep(1.49, 1.38, y)); } // ikki qo'llab ko'tarish
+    else if (md == 3. && b == 4) p.z += sd * (1.42 - y) * .065;
+    else { float low = max(1.14 - y, 0.); bend(p, n, 1.14, (.14 + g * (.20 + .15 * q) + max(g - 1., 0.) * 1.6 + wave * .75) * smoothstep(1.21, 1.07, y)); p.z += wave * sin(f * 1.7) * .42 * low;
+    p.z += sd * (1.42 - y) * (.065 + .03 * calm); bend(p, n, 1.42, (g * .36 * q + .03 + wave * 2.05) * smoothstep(1.49, 1.38, y)); }
+  }
+  if (md == 2. && b != 1 && b != 2 && b != 8 && y > .93) bend(p, n, .93, -.5);
+  // tos va yelka bir-biriga teskari buriladi, bosh oldinga qaraydi
+  if (b != 1 && b != 2) { float k = b == 5 ? 0. : b == 3 || b == 4 ? 1. : smoothstep(.95, 1.36, y); if (b != 5) yaw(p, n, c * min(g, 1.3) * mix(.07, -.11, k)); else yaw(p, n, calm * (1. - up) * .42 * sin(f * .45 + s * 6.) * smoothstep(1.45, 1.57, y)); p.x += max(p.y - .9, 0.) * (.025 * g + max(g - 1., 0.) * .28); }
+  p.z += smoothstep(0., .9, y) * (-.020 * min(g, 1.) * cos(6.2831853 * (t - .3)) + .016 * calm * sin(f * .33 + s * 6.));
+  p.y += max(tall(A), tall(B)) - .815 + max(g - 1., 0.) * .09 * abs(sin(f + .6));
+  vec4 w = iM * vec4(p, 1.); vK = 58; vI = iA; vJ = iB; vW = w.xyz; vN = mat3(iM) * n; vO = aP; vC = aC; vM = aN; gl_Position = uVP * w;
 }`;
 
   const HEAD = `#version 300 es
@@ -68,6 +89,7 @@ vec3 beams(vec3 p, vec3 N) { return vec3(0.); }
 #else
 vec3 lamps(vec3 p, vec3 N, float key) { // ko'cha chiroqlari: oldindan yig'ilgan yorug'lik xaritasidan
   if (uNow.y < .01) return vec3(0.);
+  if (p.x > 1000. && p.z < 1500.) return LAMP * uNow.y * (.30 + .34 * max(N.y, 0.)); // maydonni projektorlar bir tekis yoritadi
   vec4 t = textureLod(uGlow, (p.xz - uMap.xy) * uMap.zw, 0.); vec2 d = t.rg * 2. - 1.; float all = t.b * 2.2, high = fall(5., 17., p.y);
   return LAMP * uNow.y * high * 1.42 * ((all * max(N.y, 0.) + max(dot(d, N.xz), 0.) * 1.9) * key + all * .16);
 }
@@ -155,6 +177,10 @@ void main() {
     else { line = stripe(av - 1.22, .06) * step(5.3, end); line = max(line, stripe(av - 4.6, .06) * max(near1, on(abs(mod(u, 9.) - 4.5) - 1.6)) * step(5.3, end)); line = max(line, stripe(av - 8., .07) * step(5.3, end) * on(abs(mod(u, 4.) - 2.) - .9)); }
     if (has > .5 && to > 9. && to < 15.5) { float dir = v > 0. ? 1. : -1.; if (wide > .5) line = max(line, max(arrow(vec2(12.2 - to, av - 2.9), 1.), arrow(vec2(12.2 - to, av - 6.3), 2.))); }
     line = max(line, max(zebra * step(.5, max(vV.y, vV.z)), stop));
+  } else if (k == 7) { // drift maydoni: aylana, sakkizlik va katta halqa chiziqlari
+    vec2 c = vU.xy, m = abs(c) - 215.; float r = length(c), r1 = length(m), r8 = length(vec2(abs(c.x) - 30., c.y - 105. * sign(c.y))), ring = abs(rbox(c, vec2(345., 345.), 120.)); road = 1.; edge = 9.;
+    line = max(max(stripe(r - 18., .12), stripe(r - 42., .12)), max(max(stripe(r1 - 25., .12), stripe(r1 - 55., .12)), max(stripe(r8 - 30., .12), max(stripe(ring, .14), stripe(ring - 16., .14)))));
+    oil = 1.1 * max(max(exp(-pow((r - 30.) / 6., 2.)), exp(-pow((r1 - 40.) / 8., 2.))), .7 * exp(-pow((ring - 8.) / 5., 2.))) * (.4 + .8 * b.r);
   } else { road = 1.; edge = 9.; oil = .25 * texture(uMat, vec3(vW.xz / 9.7, 3.)).g; }
 #else
   if (k == 2 || k == 6) { // kvartal usti: vU = markazdan masofa, yarim o'lchamlar; vV.y burchak radiusi, vV.z turi
@@ -173,11 +199,14 @@ void main() {
   if (lawn > 0.) { g = textureGrad(uMat, vec3(vW.xz / 1.9002, 2.), X / 1.9, Y / 1.9); G = textureGrad(uMat, vec3(vW.zx / 10.96, 2.), X.yx / 11., Y.yx / 11.); }
   // asfalt: mayda tosh, eski yamoqlar, darzlar, g'ildirak izi
   vec3 tar = vec3(.070, .069, .070) * (.62 + .76 * mix(.5, a.r, sharp)) * (.66 + .68 * b.g) * (1. + .16 * track - .20 * oil) * (1. - .55 * a.b * sharp);
-  tar *= 1. - .20 * step(.86, hash(floor(vW.xz / vec2(4.1, 3.3)))) * smoothstep(.0, .1, a.g); tar *= mix(1., .62, fall(0., .5, edge) * road); // ariqcha cheti chang
+  tar *= 1. - (k == 7 ? .04 : .20) * step(.86, hash(floor(vW.xz / vec2(4.1, 3.3)))) * smoothstep(.0, .1, a.g); tar *= mix(1., .62, fall(0., .5, edge) * road); // ariqcha cheti chang
   float wear = smoothstep(.20, .50, b.g + a.r * .30 - .10) * (1. - .7 * a.b); tar = mix(tar, vec3(.60, .60, .57) * (.8 + .3 * a.r), line * mix(.55, .95, wear));
   vec3 slab = mix(vec3(.105, .098, .088), mix(vec3(.31, .285, .25), vec3(.36, .30, .245), step(.62, t.r)) * (.70 + .60 * t.r), mix(.82, t.g, sharp)) * (.72 + .5 * b.g) * tone;
   vec3 grass = mix(vec3(.050, .098, .020), vec3(.105, .135, .034), G.g) * (.45 + 1.1 * mix(.5, g.r, sharp)) * (.75 + .5 * G.r); grass = mix(grass, vec3(.17, .125, .075) * (.6 + .8 * g.r), smoothstep(.62, .80, b.r + .25 * G.b - .06) * .7);
   vec3 base = tar * road + slab * walk + grass * lawn;
+#ifdef ROADS
+  if (k == 7) { vec2 e = vU.zw - abs(vU.xy); float d = min(e.x, e.y), u = e.x < e.y ? vU.y : vU.x; base = mix(base, mix(vec3(.55, .035, .025), vec3(.62), step(.5, fract(u / 5.))) * (.75 + .4 * a.r), band(d, 0., 1.6)); }
+#endif
   if (curb > 1.5) { vec4 s = texture(uMat, vec3(vec2(vU.x, vU.y) / 2.4, 3.)); base = vec3(.33, .31, .28) * (.6 + .7 * s.r); base *= 1. - .5 * on((abs(fract(vU.x / 1.6) - .5) - .488) * -1.6); N = normalize(vN); }
   else if (curb > .5) { vec4 s = texture(uMat, vec3(vW.xz / 1.3, 3.)); base = mix(vec3(.26, .255, .245), vec3(.56, .55, .52), step(.5, fract(vU.x / 2.4)) * smoothstep(.25, .55, s.b + .1)) * (.7 + .6 * s.r); base *= 1. - .5 * stripe(abs(fract(vU.x / 1.2) - .5) - .5, .012) * sharp; N = normalize(vN); }
   if (sharp > .02 && curb < .5) { // relyef: mayda tosh, plitka choki, o't
@@ -185,6 +214,7 @@ void main() {
     vec2 s = (textureGrad(uRel, vec3(uv, layer), X / 2., Y / 2.).rg * 2. - 1.) * 128. * (lawn > .5 ? .010 : walk > .5 ? .0045 : .0026) * sharp * (1. - .6 * wet); if (walk > .5) s = s.yx; N = normalize(vec3(-s.x, 1., -s.y) + vec3(vN.x, 0., vN.z));
   }
   float ao = mix(.42, 1., texture(uShade, (vW.xz - uMap.xy) * uMap.zw).r), under = 1. - .86 * fall(-.32, .40, rbox(q.xz, vec2(2.02, .76), .33)) * fall(.25, .7, abs(q.y)), key = shade(vec3(0., 1., 0.), .02, .0009), sun = max(dot(N, uSun), 0.) * step(.001, uSunC.r);
+  if (vW.x > 1000. && vW.z < 1500.) ao = 1.;
   float puddle = wet * road * smoothstep(.50, .66, b.g * .6 + b.r * .5 + .05 * a.r), damp = wet * (road + walk * .7 + curb * .5); base *= 1. - .42 * damp;
   vec3 c = base * (around(N) * under * ao + uSunC * sun * key * mix(.55, 1., under) + lamps(vW, N, mix(1., key, uFx.w)) * mix(.45, 1., under) * mix(.7, 1., ao) + beams(vW, N) * 1.25);
   if (uSig.x > .01) { vec2 s = q.xz + vec2(2.75, 0.); c += base * vec3(1., .10, .06) * exp(-dot(s, s) * .8) * 2.4 * uSig.x * mix(1., .2, uNow.x); }
@@ -264,6 +294,7 @@ void main() {
 #endif
 #ifdef COMMON
   if (vK == 0) { vec4 tx = texture(uMat, vec3((abs(vM.y) > .7 ? vW.xz : abs(vM.x) > .7 ? vW.zy : vW.xy) / 2.4024, 3.)); base *= .82 + .36 * tx.r; gloss = .06;
+  } else if (vK == 64) { vec3 k = texture(uT, vec2(clamp(vC.x, .004, .996), mix(.707, .903, vC.y))).rgb; base = k * k * .86; gloss = .25; emi = base * .05; // davlat raqami
   } else if (vK == 27) { // do'kon peshlavhasi
     vec3 k = texture(uBoard, vec2(vC.x, (mod(floor(vC.z + .5) + floor(uSeed * 8.), 8.) + clamp(vC.y, .02, .98)) / 12.)).rgb; k *= k; base = k * .8; emi = k * 1.3 * (1. - noon) * step(.2, fract(uSeed * 5.3));
   } else if (vK == 53) { // ko'cha chirog'ining ustuni: xira kulrang metall, pastida yo'l changi
@@ -340,7 +371,7 @@ void main() {
   if (vK == 8) { O = vec4(0., 0., 0., uA * .74 * fall(-.40, .40, rbox(vO.xz, vec2(2.06, .79), .34))); return; } // mashina ostidagi soya
   if (vK == 9) { float f = vO.x - 1.6, k = 0.; for (int i = 0; i < 2; i++) { float s = vO.z - (float(i) * 2. - 1.) * (.55 + f * .04), w = .3 + f * .22; k += exp(-s * s / (w * w)); } O = vec4(vec3(1., .94, .82) * k * smoothstep(0., 1.2, f) * exp(-f * .17) * .20 * uA * fall(16., 20., f), 0.); return; } // boshqa mashinalarning fara shu'lasi
   if (vK == 10) { float h = vC.y, s = .5 + .5 * sin(vC.x * 50.26 + uNow.z * 1.5); O = vec4(uCol * pow(1. - h, 2.2) * (.50 + .16 * s) * uA, 0.); return; } // manzil ustuni
-  if (vK == 12) { float r = length(vC.xy); if (r > 1.) discard; float n = texture(uMat, vec3(vC.xy * .16 + uSeed * 3.1, 3.)).g, a = uA * fall(.25, 1., r + (n - .5) * .8); vec3 c = uCol * (around(vec3(0., 1., 0.)) + uSunC * .45 + lamps(vW, vec3(0., 1., 0.), 1.) + beams(vW, vec3(0., 1., 0.)) * .5); O = vec4(srgb(film(c)) * a, a); return; } // tutun va chang
+  if (vK == 12) { float r = length(vC.xy); if (r > 1.) discard; float n = texture(uMat, vec3(vC.xy * .11 + uSeed * 3.1, 0.)).g, a = uA * fall(.08, 1., r + (n - .5) * .55); vec3 c = uCol * (around(vec3(0., 1., 0.)) + uSunC * .45 + lamps(vW, vec3(0., 1., 0.), 1.) + beams(vW, vec3(0., 1., 0.)) * .5); O = vec4(srgb(film(c)) * a, a); return; } // tutun va chang
   if (vK == 13) { O = vec4(vN * uA * fall(.0, 1., abs(vC.x)), 0.); return; } // uchqun
   if (vK == 14) { float a = uA * .30 * fall(.2, 1., abs(vC.x)) * smoothstep(0., .1, vC.y) * fall(.7, 1., vC.y); vec3 c = mix(uHaze, vec3(1.), .25) + lamps(vW, vec3(0., 1., 0.), 1.) * .25 + beams(vW, vec3(0., .3, 0.)) * .22; O = vec4(min(c, vec3(1.)) * a, a * .6); return; } // yomg'ir tomchisi
   if (vK == 17) { float r = length(vC.xy), ring = max(0., 1. - abs(r - .78) * 6.) + .5 * max(0., 1. - abs(r - .40) * 7.) * step(vC.z, .5), a = ring * (1. - vC.z) * .34 * uA; vec3 c = mix(uHaze, vec3(1.), .35) + lamps(vW, vec3(0., 1., 0.), 1.) * .3 + beams(vW, vec3(0., 1., 0.)) * .25; O = vec4(min(c, vec3(1.)) * a, a * .7); return; } // yerga urilgan tomchi halqasi
@@ -349,19 +380,63 @@ void main() {
   if (vK == 16) { float e = abs(vC.x), a = vC.z * fall(.80, 1., e), s = .78 + .22 * smoothstep(.3, .7, abs(fract(vC.y / 9. - uNow.z * .55) - .5) * 2.); O = vec4(vec3(1., .72, .10) * a * s * mix(.80, 1., uNow.x), a * .86); return; } // yo'ldagi sariq liniya
   float rim = abs(dot(normalize(vN), normalize(uEye - vW))); O = vec4(vec3(.17, .136, .092) * rim * rim * smoothstep(0., 4.4, vO.y) * uA, 0.); // chiroq nuri havoda
 }`;
-  const FOLK = LIB + `
+  // odamlar: teri, yuz, soch va mato. vJ.y = qiyofa (people.js), shuning uchun tuman ulushi doim 1
+  const FOLK = LIB.replace('#define uSoft vJ.y', '#define uSoft 1.') + `
+float hash3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.); return mix(mix(mix(hash3(i), hash3(i + e.yxx), f.x), mix(hash3(i + e.xyx), hash3(i + e.yyx), f.x), f.y), mix(mix(hash3(i + e.xxy), hash3(i + e.yxy), f.x), mix(hash3(i + e.xyy), hash3(i + e.yyy), f.x), f.y), f.z); }
+float bell(float x, float w) { return exp(-x * x / (w * w)); }
+vec3 bump(vec3 N, float h) { vec3 a = dFdx(vW), b = dFdy(vW), u = cross(b, N), v = cross(N, a); float d = dot(a, u); return normalize(abs(d) * N - sign(d) * (dFdx(h) * u + dFdy(h) * v)); }
 void main() {
-  vec3 N = normalize(vN), V = normalize(uEye - vW), p = vO; if (dot(N, V) < 0.) N = -N; int m = int(vC.y + .5); float s = uSeed;
-  vec3 skin = mix(vec3(.50, .31, .20), vec3(.36, .20, .12), fract(s * 7.1)), top = uCol, leg = mix(vec3(.030, .035, .055), mix(vec3(.10, .085, .065), vec3(.055, .055, .06), step(.5, fract(s * 3.3))), step(.45, fract(s * 5.7))), base = skin;
-  if (m == 1) { base = top; if (vJ.y > 1.5) { float a = atan(p.z, p.x) * 3.2, z = abs(fract(p.y * 5. + .5 * abs(fract(a) - .5)) - .5), k = floor(a) + floor(p.y * 5.); base = mix(top, mix(vec3(.62, .40, .04), mix(vec3(.05, .28, .22), vec3(.55, .06, .16), step(.5, hash(vec2(k, 3.)))), step(.4, hash(vec2(k, 1.)))), step(.18, z)); base = mix(base, vec3(.70, .66, .58), stripe(z - .18, .03)); } } // atlas ko'ylak
-  else if (m == 2) base = leg; else if (m == 3) base = vec3(.035, .030, .028); else if (m == 4) base = mix(vec3(.018, .014, .012), vec3(.075, .045, .028), step(.72, fract(s * 9.1))); else if (m == 6) { vec2 q = fract(vec2(atan(p.z, p.x - .008) * 1.273, p.y * 26.)) - .5; base = mix(vec3(.012), vec3(.62), on(length(q * vec2(1.4, 1.)) - .20)); }
-  if (m == 0 && vC.x > 4.5 && p.x > .06) { float e = min(length((p.yz - vec2(1.655, .034)) * vec2(1.6, 1.)), length((p.yz - vec2(1.655, -.034)) * vec2(1.6, 1.))); base = mix(base, vec3(.02), on(e - .011)); base = mix(base, base * vec3(.72, .45, .42), on(length((p.yz - vec2(1.578, 0.)) * vec2(3., 1.)) - .026)); base *= 1. - .35 * on(abs(p.y - 1.688) - .005) * step(.015, abs(p.z)) * step(abs(p.z), .052); }
-  float key = shade(N, .03, .0009), nl = max(dot(N, uSun), 0.) * step(.001, uSunC.r), ao = mix(.55, 1., smoothstep(0., .9, p.y)); vec3 c = base * (around(N) * ao + uSunC * nl * key + lamps(vW, N, 1.) * ao + beams(vW, N));
+  vec3 N = normalize(vN), V = normalize(uEye - vW), p = vO; if (dot(N, V) < 0.) N = -N; int m = int(vC.y + .5), b = int(vC.x + .5), st = int(vJ.y + .5); float s = uSeed, dist = length(uEye - vW), az = abs(p.z); bool girl = st == 1 || st == 3 || st == 5, old = st == 5 || !girl && fract(s * 9.1) > .84, tee = st == 0 && fract(s * 6.7) > .45;
+  vec3 skin = mix(vec3(.560, .345, .235), vec3(.395, .225, .140), fract(s * 7.1)), top = uCol, locks = old ? vec3(.33, .32, .31) : mix(vec3(.016, .012, .010), vec3(.070, .038, .022), smoothstep(.55, 1., fract(s * 3.9))), base = skin; float white = step(.45, dot(top, vec3(.33)));
+  float gloss = .035, hard = 14., wrap = .10, ao = mix(.55, 1., smoothstep(0., .9, p.y)), fold = 0.;
+  if (tee && m == 1 && b > 2 && b != 7 && p.y < 1.205) m = 0; // kalta yeng
+  if (m == 1) { // ustki kiyim
+    base = top; fold = 1.;
+    if (st == 1) { float a = atan(p.z, p.x) * (b > 2 && b < 5 ? 1.6 : 4.8), z = abs(fract(p.y * 7. + .9 * abs(fract(a) - .5)) - .5), k = floor(a) + floor(p.y * 7.); base = mix(top, mix(vec3(.62, .40, .04), mix(vec3(.05, .28, .22), vec3(.55, .06, .16), step(.5, hash(vec2(k, 3.)))), step(.4, hash(vec2(k, 1.)))), smoothstep(.15, .21, z)); base = mix(base, vec3(.70, .66, .58), stripe(z - .18, .025)); base *= .78; gloss = .10; } // atlas ko'ylak
+    else if (st == 5) { vec2 q = vec2(atan(p.z, p.x) * 5.1, p.y * 17.), c = floor(q), o = fract(q) - .5 - .5 * (vec2(hash(c), hash(c + 7.)) - .5); float r = length(o); base = mix(base, mix(vec3(.62, .50, .46), vec3(.60, .30, .26), hash(c + 3.)), on((r - .17) * .06)); base = mix(base, vec3(.55, .42, .10), on((r - .06) * .06)); } // gulli ko'ylak
+    else if (st == 0 || st == 2) { float k = fract(s * 4.3); if (k < .24) base = mix(base, base * .30 + .02, stripe(fract(p.y * 17.) - .5, .16)); else if (k < .44) base *= 1. - .30 * stripe(fract(p.y * 13.) - .5, .15) - .30 * stripe(fract((b > 2 ? p.x : p.z) * 13.) - .5, .15);
+      if (!tee && b == 0) { vec3 back = base; base *= 1. - .35 * stripe(p.z - .013, .0012); base = mix(base, vec3(.72, .70, .66), on(length(vec2(p.z, (fract(p.y * 11.) - .5) / 11.)) - .0052)); base = mix(back, base, smoothstep(-.004, .004, p.x)); } if (b > 2) base *= 1. - .4 * stripe(p.y - (tee ? 1.215 : .945), .0015); }
+    else if (st == 4) { // pidjak: ko'krakdagi ochiq joy, yoqa, galstuk, tugma
+      if (b == 0) { vec3 back = base; float open = .062 * clamp((p.y - 1.150) / .30, 0., 1.), lap = open + .034 * smoothstep(1.150, 1.33, p.y) * step(p.y, 1.44); vec3 tie = mix(vec3(.24, .02, .035), vec3(.03, .06, .17), step(.5, fract(s * 2.9))); base = mix(base, base * .72 + .006, on(az - lap)); base = mix(base, base * .35, stripe(az - lap, .0016)); if (p.y > 1.15) { vec3 in1 = mix(vec3(.70, .71, .73), tie, on(az - mix(.022, .012, smoothstep(1.18, 1.44, p.y)))); base = mix(base, in1, on(az - open)); base *= 1. - .5 * stripe(az - open, .0018); } else base *= 1. - .55 * stripe(p.z - .006, .0015); base = mix(base, vec3(.02), on(min(length(p.yz - vec2(1.125, .010)), length(p.yz - vec2(1.02, .010))) - .0068)); base *= 1. - .4 * stripe(p.y - .955, .0016) * step(.07, az) * step(az, .15); base = mix(back, base, smoothstep(.0, .012, p.x)); }
+      if (b > 2 && p.y < .925) base = vec3(.68, .69, .71); }
+    else base *= 1. - .25 * stripe(p.y - 1.462, .002);
+  } else if (m == 2) { // shim
+    fold = 1.; vec3 jean = mix(vec3(.045, .075, .145), vec3(.020, .026, .045), fract(s * 5.7)); base = st == 4 ? mix(top * .92, vec3(.035, .038, .050), white) : st == 1 ? top * .8 : st == 2 ? mix(vec3(.045, .042, .040), vec3(.13, .115, .09), step(.5, fract(s * 3.3))) : mix(jean, vec3(.12, .105, .08), step(.68, fract(s * 3.3)));
+    if (st == 0 || st == 3) base *= 1. + .55 * bell(p.y - .66, .15) * step(0., p.x) * smoothstep(.02, .09, p.x); // jinsining oqargan joyi
+    if (b > 0) base *= 1. - .30 * stripe(p.x, .0016) * step(.0, (az - .088));
+  } else if (m == 3) { base = girl ? mix(vec3(.05, .03, .028), vec3(.32, .24, .18), step(.6, fract(s * 8.7))) : st == 0 ? mix(vec3(.55, .55, .54), vec3(.05), step(.45, fract(s * 8.7))) : vec3(.030, .022, .018); base = mix(base, st == 0 ? vec3(.62) : vec3(.012), on(p.y - .017)); gloss = st == 0 ? .05 : .22; hard = 40.; }
+  else if (m == 4) { float a = atan(p.z, p.x + .01), k = n3(vec3(a * 34., p.y * 7., s * 9.)) * .65 + n3(vec3(a * 95., p.y * 11., 3.)) * .35; base = locks * (.55 + .95 * k); gloss = .10 * (.35 + k); hard = 22.; N = normalize(N + (k - .5) * .55 * normalize(cross(N, vec3(0., 1., 0.)) + 1e-4)); }
+  else if (m == 6) { vec2 q = fract(vec2(atan(p.z, p.x) * 1.273, (p.y - 1.704) * 18.)) - .5; q.x += (q.y + .1) * abs(q.y + .1) * .9; float r = length(q * vec2(2.4 + 2.2 * q.y, 1.05)); base = mix(vec3(.010), vec3(.58), on((r - .30) * .05)); base = mix(base, vec3(.010), on((abs(r - .17) - .035) * .05)); /* qalampir gul */ base = mix(base, vec3(.60), stripe(p.y - 1.704, .0022)); }
+  else if (m == 8) { vec3 c1 = mix(vec3(.66, .63, .58), mix(vec3(.30, .10, .12), vec3(.12, .20, .26), step(.5, fract(s * 6.1))), step(.55, fract(s * 2.3))); vec2 q = vec2(atan(p.z, p.x) * 6., p.y * 30.), c = floor(q); base = mix(c1, mix(c1 * .45, vec3(.50, .16, .14), hash(c)), on((length(fract(q) - .5) - .15) * .04)); fold = .8; }
+  else if (m == 9) base = vec3(.70, .71, .73);
+
+  if (m == 0) { gloss = .055; hard = 18.; wrap = .30; if (b > 2 && b < 5) base *= 1. - .16 * smoothstep(.80, .77, p.y); if (b == 5) {
+    base *= 1. - .42 * smoothstep(1.535, 1.505, p.y) * step(p.x, .07); // iyak ostidagi soya
+    if (dist < 40.) { vec3 back = base; // yuz
+      vec3 red = base * vec3(1.10, .74, .70); base = mix(base, red, .45 * bell(az - .043, .020) * bell(p.y - 1.612, .020) + .30 * bell(az, .014) * bell(p.y - 1.607, .010)); base *= 1. - .30 * bell(az - .031, .017) * bell(p.y - 1.650, .011) - .38 * bell(az, .013) * bell(p.y - 1.5985, .0035);
+      float hair = girl ? 0. : fract(s * 8.3), jaw = max(smoothstep(1.598, 1.578, p.y - .30 * max(az - .032, 0.)) , smoothstep(.050, .064, az) * smoothstep(1.640, 1.615, p.y)) * smoothstep(1.522, 1.534, p.y), lipd = abs(p.y - 1.5742) - .0090 * (1. - pow(az / .0245, 2.)); // soqol va mo'ylov
+      if (!girl) { float full = step(st == 2 ? .52 : .74, hair), k = jaw * smoothstep(-.001, .004, lipd) * smoothstep(1.603, 1.596, p.y + step(.03, az)); base = mix(base, locks * 1.5, k * mix(.13, .80, full) * (.70 + .5 * n3(p * 420.))); if (full > .5) gloss *= 1. - .7 * k; }
+      vec3 lip = mix(skin * vec3(.92, .60, .56), skin * vec3(1.02, .40, .42), girl && !old ? .85 : .15); base = mix(base, lip, on(lipd)); base *= 1. - .62 * on(abs(p.y - 1.5744 - az * az * 1.5) - .0009) * step(az, .0225);
+      float br = 1.6705 + .0022 * bell(az - .036, .014) - 9. * max(az - .036, 0.) * max(az - .036, 0.); base = mix(base, locks * 1.3, on(abs(p.y - br) - (girl ? .0021 : .0040) * smoothstep(.056, .036, az)) * step(.0130, az) * (girl ? .75 : .85));
+      if (old) base *= 1. - .13 * (stripe(p.y - 1.694, .0008) + stripe(p.y - 1.703, .0008)) * step(az, .045) - .16 * stripe(az - .026 - (1.602 - p.y) * .55, .0010) * smoothstep(1.565, 1.575, p.y) * step(p.y, 1.604); base = mix(back, base, smoothstep(.022, .040, p.x)); // ajinlar
+    } } }
+  else if (m == 7) { // ko'z: qovoq, oq pardasi, qorachiq
+    vec2 q = vec2(az - .0318, p.y - 1.6475); float blink = smoothstep(.965, .99, sin(uNow.z * 1.3 + s * 40.) * .5 + .5) * step(.6, fract(uNow.z * .11 + s * 7.)), lid = (.0068 * (1. - pow(q.x / .0134, 2.))) * (1. - blink * .96), d = q.y > 0. ? q.y - lid : -q.y - lid * .72, r = length(q - vec2(0., .0004));
+    vec3 iris = mix(vec3(.055, .028, .014), vec3(.12, .075, .035), step(.7, fract(s * 11.3))), eye = mix(vec3(.60, .58, .55), iris, on(r - .0060)); eye = mix(eye, vec3(.004), on(r - .0027)); eye *= mix(.55, 1., smoothstep(0., .0035, -d)); base = mix(skin * .74, eye, on(d)); base = mix(base, vec3(.012), on(abs(d) - (girl ? .0011 : .0007)) * step(0., q.y)); gloss = mix(.05, .9, on(d)); hard = mix(18., 240., on(d)); wrap = .2; }
+
+  if (fold > 0.) { // burmalar: tirsak, tizza, bel va to'piqda ko'proq
+    if (b < 5 || b == 8) { ao *= b == 0 && az > .12 ? mix(.76, 1., smoothstep(1.36, 1.44, p.y)) : 1.; if (b == 1 || b == 2) ao *= mix(.58, 1., smoothstep(.015, .10, az)); }
+    if (dist < 26.) { float k = b > 2 && b < 5 ? .35 + bell(p.y - 1.15, .09) + .8 * bell(p.y - .97, .06) + .6 * bell(p.y - 1.37, .06) : b == 1 || b == 2 ? .30 + .9 * bell(p.y - .50, .09) + 1.2 * bell(p.y - .13, .08) + .7 * bell(p.y - .82, .07) : b == 8 ? .5 : .35 + .7 * bell(p.y - 1.02, .09);
+      vec3 q = p * (b == 8 ? vec3(24., 3.5, 24.) : vec3(9., 25., 9.)); q.y += (p.x + p.z) * 14.; float h = n3(q + s * 31.) + .45 * n3(q * 2.1 + 5.); vec3 F = bump(N, h * k * fold * .0105); N = normalize(mix(F, N, smoothstep(12., 26., dist))); base *= mix(1., .80 + .28 * h, min(1., k) * .55); if (dist < 7.) base *= .94 + .12 * hash3(floor(p * 700.)); }
+  }
+  float nd = dot(N, uSun), key = shade(N, .03, .0009), sun = step(.001, uSunC.r), nl = max((nd + wrap) / (1. + wrap), 0.) * sun, rim = pow(1. - max(dot(N, V), 0.), 4.); vec3 tint = m == 0 || m == 7 ? mix(vec3(1.), vec3(1.12, .90, .82), smoothstep(.55, .0, nd)) : vec3(1.), H = normalize(V + uSun);
+  vec3 c = base * (around(N) * ao + uSunC * nl * key * tint + lamps(vW, N, 1.) * ao + beams(vW, N)) + around(N) * rim * ao * (m == 0 ? .035 : .060) * (.3 + base) + uSunC * key * sun * gloss * pow(max(dot(N, H), 0.), hard) * step(0., nd);
   O = vec4(done(c, vec3(0.)).rgb, melt());
 }`;
 
   // Gentra: kuzov hamma tomondan bir xil qaymoq-oq, hajmini aks va yengil soya beradi. pane: taksining shaffof oynalari, alohida dastur
-  const CAR = (pane) => LIB + 'in float vD;' + (pane ? `
+  const CAR = (pane) => LIB + 'in float vD; ' + (pane ? `
 uniform vec4 uGlass; // dvornik o'qining balandligi, yomg'ir kuchi, -, -
 vec4 water(vec3 p, vec3 n) { // p: mashina ichidagi joy (model o'lchamida), n: oyna normali. Natija: oldindan ko'paytirilgan rang
   float front = step(.25, n.x) * step(.1, n.y) * step(0., p.x), side = step(.55, abs(n.z)); vec2 g = vec2(p.z, p.y); if (side > .5) g = vec2(p.x, p.y);
@@ -398,8 +473,8 @@ void main() { // vC.x = burchaklardagi tabiiy soya. uSeed: 0 taksining o'zi, 1 t
     vec2 uv = vec2((p.x + .70) / 1.20, (.8275 - p.y) / .225); if (p.z < 0.) uv.x = 1. - uv.x;
     base = mix(base, vec3(.0123, .0762, .6867), text(uv, 0., .1875) * step(.7, az) * mine);
     float front = step(0., p.x), ends = step(2.0, abs(p.x)) * step(.55, abs(n.x)); vec2 pl = vec2(p.z, p.y - mix(.745, .468, front));
-    float plate = on(rbox(pl, vec2(.29, .072), .018)) * ends, words = text(vec2(pl.x * mix(1., -1., front) / .52 + .5, .5 - pl.y / .115), .705, .905) * mine;
-    base = mix(base, mix(vec3(.80, .80, .78), vec3(.012, .014, .02), words), plate); gloss = mix(gloss, .3, plate);
+    float plate = on(rbox(pl, vec2(.29, .072), .018)) * ends * (1. - mine);
+    base = mix(base, vec3(.80, .80, .78), plate); gloss = mix(gloss, .3, plate);
     if (vD > .02) { float u = p.x + p.z * .8; vec4 s = texture(uMat, vec3(vec2(p.y * .95 + u * .06, u * .22), 3.)), w = texture(uMat, vec3(vec2(u, p.y) * .8, 3.)); float worn = smoothstep(.60, .74, s.g * .62 + w.b * .38 + vD * .20) * smoothstep(.06, .45, vD); base = mix(base, mix(vec3(.33, .32, .31), vec3(.10, .095, .09), smoothstep(.50, .72, w.b)), worn * .80); gloss = mix(gloss, .25, worn); } // tirnalgan bo'yoq
     emi = vec3(1., .52, .06) * uFx.y * exp(-dot(p - vec3(-.30, 1.53, 0.), p - vec3(-.30, 1.53, 0.)) * 16.) * .30 * mine;
 
@@ -440,7 +515,7 @@ void main() { // vC.x = burchaklardagi tabiiy soya. uSeed: 0 taksining o'zi, 1 t
 void main() {
   vec3 N, c, emi = vec3(0.); float day = uNow.x;
 #ifdef LAND
-  int k = int(vV.x + .5); N = vec3(0., 1., 0.); float d = -rbox(vU.xy, vU.zw, vV.y); c = k <= 1 ? vec3(.066) : k == 2 ? mix(vec3(.24, .22, .19), vec3(.07, .11, .03), step(2.6, d) * step(d, 5.4) + step(8.6, d) * step(vV.z, .5)) : k == 4 ? vec3(.04, .09, .08) : vec3(.3);
+  int k = int(vV.x + .5); N = vec3(0., 1., 0.); float d = -rbox(vU.xy, vU.zw, vV.y); c = k <= 1 || k == 7 ? vec3(.066) : k == 2 ? mix(vec3(.24, .22, .19), vec3(.07, .11, .03), step(2.6, d) * step(d, 5.4) + step(8.6, d) * step(vV.z, .5)) : k == 4 ? vec3(.04, .09, .08) : vec3(.3);
   if (k == 0 && vU.w > .5 || k == 0) c = mix(c, vec3(.5), step(abs(abs(vU.y) - (vU.w > .5 ? 4.6 : 0.)), .08));
 #else
   N = normalize(vN); vec3 V = normalize(uEye - vW);

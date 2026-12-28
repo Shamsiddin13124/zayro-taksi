@@ -58,7 +58,8 @@ const Home = (() => {
   $('a-del').addEventListener('click', () => { if (!sure++) { $('a-del').textContent = 'Rostdan o\'chirilsinmi? Yana bosing'; return; } $('account').hidden = true; Auth.remove(); gate(); });
   let resized = 0; addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { if (!$('home').hidden && !$('start').hidden) refresh(); }, 350); });
   // o'yin yuklanmaguncha kirish oynasi ko'rsatilmaydi
-  return { show, refresh, ready: () => { ready = true; if (Auth.user) enter(); else gate(); } };
+  const redraw = () => { thumbs = ''; if (!$('home').hidden && !$('start').hidden) refresh(); };
+  return { show, refresh, redraw, ready: () => { ready = true; if (Auth.user) enter(); else gate(); } };
 })();
 window.Home = Home;
 

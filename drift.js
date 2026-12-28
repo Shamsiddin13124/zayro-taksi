@@ -2,18 +2,18 @@
 // Drift maydoni (shahardan tashqarida), balon yorilishi, migalka va serena, telefonni yonboshiga ushlash ko'rsatmasi.
 const Drift = (() => {
   const { hypot, max, min, floor, random } = Math, $ = (id) => document.getElementById(id), clamp = (x, a, b) => max(a, min(b, x));
-  const X0 = 380, X1 = 620, ZC = Extra.HZ + 70, HALF = 24, SIDE = .025, TYRE = 500000;
+  const A = City.ARENA, EDGE = 60, SIDE = .025, TYRE = 500000;
   let on = false, heat = 0, score = 0, warnT = 0, dismissed = false, signal = false;
   const flats = () => Extra.shop.flat || (Extra.shop.flat = {});
   const flatNow = () => !!flats()[Extra.id];
   const signalOn = () => signal && !!Extra.upOf(Extra.id).siren;
   const toggleSignal = () => { const u = Extra.upOf(Extra.id); if (!u.light) { Hud.note("Avval tyuningdan migalka o'rnating", true, 2.5); return; } signal = !signal; Hud.note(signal ? (u.siren ? 'Migalka va serena yoqildi' : 'Migalka yoqildi') : "Migalka o'chirildi", false, 1.6); Sound.play('tap'); };
 
-  // --- drift maydoni: shahar tashqarisidagi yassi asfalt, orqa g'ildiraklar sirpansa ball beriladi ---
+  // --- drift maydoni: shahar tashqarisidagi 800 x 800 m to'siqsiz asfalt (City.ARENA), orqa g'ildiraklar sirpansa ball beriladi ---
   const start = () => {
     if (Game.phase === 'ready') Game.begin('free');
     if (Game.phase !== 'play') return;
-    Job.mode('free'); on = true; heat = 0; score = 0; Game.car.place(X0 + 60, ZC, 0);
+    Job.mode('free'); on = true; heat = 0; score = 0; Phone.cancel(); Game.car.place(A.x, A.z + 60, 0); Game.cam.yaw = 0; $('map').style.visibility = 'hidden';
     $('race').hidden = false; Hud.note('Drift maydoni: gazni bosing, qo\'l tormozi va rul bilan buring', false, 4);
   };
   const stop = () => { if (!on) return; on = false; $('race').hidden = true; };
@@ -22,7 +22,7 @@ const Drift = (() => {
     flats()[Extra.id] = { side: w.side }; heat = 0; Extra.keep(); Sound.play('hiss'); Sound.play('bad', .6); Hud.flash(); Hud.note("Balon yorildi! Almashtirish: 500 000 so'm", true, 4.5);
   };
   const zone = (car, dt) => {
-    const x0 = X0, x1 = X1, z0 = ZC - HALF, z1 = ZC + HALF, x = car.p[0], z = car.p[2];
+    const x0 = A.x - A.hx - EDGE, x1 = A.x + A.hx + EDGE, z0 = A.z - A.hz - EDGE, z1 = A.z + A.hz + EDGE, x = car.p[0], z = car.p[2];
     if (x < x0 || x > x1 || z < z0 || z > z1) { car.p[0] = clamp(x, x0, x1); car.p[2] = clamp(z, z0, z1); car.v[0] *= .3; car.v[2] *= .3; if ((warnT -= dt) <= 0) { warnT = 2; Hud.note('Zona chegarasi: qaytib keling', true, 1.4); } }
     const rear = [car.wheels[2], car.wheels[3]], sl = (rear[0].touch ? rear[0].slide : 0) + (rear[1].touch ? rear[1].slide : 0), slide = sl / 2, kmh = hypot(car.v[0], car.v[2]) * 3.6;
     if (slide > 3.5 && kmh > 15) { heat += dt; score += slide * dt; } else heat = max(0, heat - dt * .5);
@@ -37,14 +37,13 @@ const Drift = (() => {
     return step0(car, dt);
   };
   const scene0 = Extra.scene;
-  const pad = () => { const out = []; for (let i = 0; i < 6; i++) for (const dz of [-16, 0, 16]) out.push({ s: 'highway', m: T3.place(X0 + 20 + i * 40, 0, ZC + dz) }); return out; };
-  Extra.scene = (car, T) => { // tomdagi migalka va drift maydoni
+  Extra.scene = (car, T) => { // tomdagi migalka
     const out = scene0(car, T), u = Extra.upOf(Extra.id);
     if (u.light && window.Game && Game.view && Game.view.shell) { // tom ustidagi chiroq paneli: TAKSI belgisi ustiga, mashina matritsasi bo'yicha
       const SC = .942, sg = Game.view.car.sign, m = T3.mul(Game.view.shell, T3.place(sg[0] * SC, (sg[1] + .13) * SC, 0, SC)), on2 = signal && (floor(T * 6) % 2);
       out.push({ s: 'siren', m, glow: signal ? [m[12], m[13] + .05, m[14]] : null, col: signal ? (on2 ? [1, .05, .05] : [.05, .25, 1]) : [.12, .12, .13] });
     }
-    return on ? out.concat(pad()) : out;
+    return out;
   };
   // Extra.goCity va goRoad drift maydonidan chiqaradi
   const gc = Extra.goCity, gr = Extra.goRoad;
@@ -65,6 +64,6 @@ const Drift = (() => {
   setInterval(() => { if (!window.Game) return; turn(); $('b-signal').hidden = !(Game.phase === 'play' && Extra.upOf(Extra.id).light); }, 300);
   addEventListener('resize', turn);
   Extra.toggleSignal = toggleSignal; Extra.signalOn = signalOn;
-  return { start, stop, get on() { return on; }, flatNow, repair, signalOn, toggleSignal, burst: (car) => burst(car || Game.car) };
+  return { start, stop, home: [A.x, A.z + 60], inside: (x, z) => [clamp(x || A.x, A.x - A.hx + 10, A.x + A.hx - 10), clamp(z || A.z, A.z - A.hz + 10, A.z + A.hz - 10)], get on() { return on; }, flatNow, repair, signalOn, toggleSignal, burst: (car) => burst(car || Game.car) };
 })();
 window.Drift = Drift;

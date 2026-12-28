@@ -2,7 +2,7 @@
 // Shahar rejasi: ko'chalar to'ri, kvartallar, binolar, daraxtlar, chiroqlar, to'siqlar va yer balandligi.
 // x sharqqa, z janubga o'sadi. Harakat o'ng tomonlama. Reja har safar bir xil chiqadi (tasodif urug'i o'zgarmas).
 const City = (() => {
-  const { PI, sin, cos, abs, min, max, hypot, floor, ceil, round, mix, clamp, random, turn, mul, mat } = T3;
+  const { PI, sin, cos, atan2, abs, min, max, hypot, floor, ceil, round, mix, clamp, random, turn, mul, mat } = T3;
   const R = random(20261227), pick = (a) => a[floor(R() * a.length)], WHITE = [1, 1, 1];
   const VX = [0, 102, 204, 308, 412, 516, 620, 722, 824], VZ = [0, 98, 198, 300, 356, 460, 566, 668, 766], MX = VX[4], MZ = VZ[5]; // ko'cha o'qlari; MX, MZ: ikki shoh ko'cha
   const wideX = (i) => i === 0 || i === 4 || i === 8, wideZ = (j) => j === 0 || j === 5 || j === 8, HALF = [5.6, 10.6], halfX = (i) => HALF[+wideX(i)], halfZ = (j) => HALF[+wideZ(j)];
@@ -36,14 +36,15 @@ const City = (() => {
   const arch = (z) => (z > ARCH[0] && z < ARCH[1] ? ARCH[2] * sin(PI * (z - ARCH[0]) / (ARCH[1] - ARCH[0])) ** 2 : 0);
   const lift = (x, z) => { if (z <= ARCH[0] || z >= ARCH[1]) return 0; for (let i = 0; i < 9; i += 2) if (abs(x - VX[i]) < halfX(i) + 3.2) return arch(z); return 0; };
   const strip = segments.filter((s) => s.wide), median = (x, z) => { for (const s of strip) { const v = abs((s.axis === 'x' ? z : x) - s.c); if (v > MEDIAN) continue; const u = s.axis === 'x' ? x : z, a = max(s.from + 5 + MEDIAN - u, u - s.to + 5 + MEDIAN, 0); return MEDIAN - hypot(a, v); } return -1; };
-  const ramps = [];
+  const ramps = [], ARENA = { x: 1750, z: 383, hx: 400, hz: 400, out: 90 }; // drift maydoni: shahardan tashqarida 800 x 800 m tekis asfalt, ichida to'siq yo'q
   const ground = (x, z) => {
+    if (x > 1000 && z < 1500) return 0;
     let h = lift(x, z); const d = inside(blockAt(x, z), x, z); if (d > 0) h += CURB * min(1, d / .14); else { const m = median(x, z); if (m > 0) h += CURB * min(1, m / .14); }
     for (const r of ramps) { const u = (x - r.x) * r.c + (z - r.z) * r.s, v = abs((z - r.z) * r.c - (x - r.x) * r.s); if (u > -9 && u < 0 && v < 2.4) h = max(h, CURB + 1.25 * ((u + 9) / 9) ** 1.35); } // trampolin sal egri
     return h;
   };
   const PAVED = { p: 2, d: 0, g: 1, n: 2, m: 2, o: 1, s: 2, b: 1, t: 2, w: 1 };
-  const surface = (x, z) => { const b = blockAt(x, z), d = inside(b, x, z); if (d <= .1) return median(x, z) > .1 ? 2 : 0; if (d < 2.7) return 1; if (b.plaza && b.plaza(x, z)) return 1; if (b.kind === 'd') return 0; if (d < 5.5) return 2; return d < BACK ? 1 : PAVED[b.kind]; };
+  const surface = (x, z) => { if (x > 1000 && z < 1500) return abs(x - ARENA.x) < ARENA.hx && abs(z - ARENA.z) < ARENA.hz ? 0 : 2; const b = blockAt(x, z), d = inside(b, x, z); if (d <= .1) return median(x, z) > .1 ? 2 : 0; if (d < 2.7) return 1; if (b.plaza && b.plaza(x, z)) return 1; if (b.kind === 'd') return 0; if (d < 5.5) return 2; return d < BACK ? 1 : PAVED[b.kind]; };
 
   // --- narsalar ro'yxati va to'siqlar ---
   const things = [], solids = [], posts = [], lamps = [], loose = [], stands = [], people = [];
@@ -151,6 +152,11 @@ const City = (() => {
   // bo'luvchi yo'lakdagi daraxt va gullar
   for (const s of strip) for (let u = s.from + 11; u < s.to - 9; u += 8.5) { const x = s.axis === 'x' ? u : s.c, z = s.axis === 'x' ? s.c : u; if (lift(x, z)) continue; if (floor(u / 8.5) % 3 === 0) tree(x, z, 1, .82); else { tree(x, z, 2, .8); tree(x + (s.axis === 'x' ? 2.6 : 0), z + (s.axis === 'x' ? 0 : 2.6), 2, .75); } }
 
+  // --- drift maydoni atrofi: daraxt, projektor va taxtalar faqat chetdan 100 m narida, hammasi to'siqsiz ---
+  { const A = ARENA, Q = random(909), far = A.out + 14; for (const [ux, uz, a] of [[1, 0, 0], [-1, 0, PI], [0, 1, -PI / 2], [0, -1, PI / 2]]) { const L = A.hx + far, at = (u, d) => [A.x + (ux ? ux * u : -uz * (L + d)), A.z + (uz ? uz * u : ux * (L + d))];
+    for (let u = -L; u < L; u += 9) { const [x, z] = at(u + Q() * 4, Q() * 26), t = Shapes.trees[Q() > .35 ? 3 : 1], k = 1.7 + Q() * .8, h = Q(); if (t.trunk) add('town', t.trunk, x, z, { y: 0, a: h * 6, k, end: 170, r: 3 * k, cast: false }); add('leaf', t.leaf, x, z, { y: 0, a: h * 6, k, far: t.far, p: 40, q: 60, end: 620, r: 3.6 * k, h: t.top * k, cast: false, col: [mix(.86, 1.14, h), 1, mix(.8, 1.05, h)] }); }
+    for (let u = -L + 60; u < L; u += 124) { const [x, z] = at(u, -4), b = atan2(-(A.x - x), -(A.z - z)), o = { a: b, k: 5, y: 0, r: 15, end: 900, cast: false }; add('town', Shapes.pole, x, z, { ...o, far: Shapes.poleFar, p: 60, q: 90 }); add('town', Shapes.bulb, x, z, o); lamps.push({ x, z, a: b, k: 5, y: 0, hx: x - sin(b) * 8.1, hz: z - cos(b) * 8.1, h: 20.5, glow: 0 }); } } }
+
   // --- svetoforlar: har yo'nalish uchun bittadan ustun ---
   const signals = [];
   for (const n of nodes) if (n.light) for (const { s, dir } of n.arms) { // dir 1: ko'cha chorrahadan +o'q tomonga ketadi, haydovchi -o'q tomonga keladi
@@ -172,5 +178,5 @@ const City = (() => {
     ['Chorsu bozori', MX - 26, 0, 'x'], ['Chorsu sharqi', MX + 40, 0, 'x'], ['Hazrati Imom', 824, MZ - 22, 'z'], ['Toshkent vokzali', MX + 24, VZ[8], 'x'], ['Toshkent teleminorasi', 0, MZ + 22, 'z'], ['Amir Temur xiyoboni', 470, VZ[4], 'x'], ["Bog' kirishi", MX, 410, 'z'], ['Savdo markazi', 664, VZ[6], 'x'], ['Avtoturargoh', 722 + 54, VZ[7], 'x'], ['Ish markazi', 356, MZ, 'x'], ['Shifoxona', 154, VZ[4], 'x'], ['Universitet', 308, 514, 'z'], ['Teatr', 560, 198, 'x'], ['Kutubxona', 256, 300, 'x'], ['Maktab', 102, 148, 'z'], ["Bog'bon mahallasi", 50, 98, 'x'], ['Olmazor mahallasi', 772, 98, 'x'], ['Chinor mahallasi', 154, VZ[7], 'x'], ["To'yxona", 620, 248, 'z'], ['Nonvoyxona', 516, 148, 'z'], ['Choyxona', 722, 248, 'z'], ['Paxtakor stadioni', 722, 712, 'z'], ['Mehmonxona', MX, 614, 'z'], ['Anhor sohili', 154, 300, 'x'], ["Yangi hayot uylari", 260, VZ[8], 'x'], ['Texnopark', 0, 614, 'z'], ['Aeroport', 824, 150, 'z'], ['Chorsu metro', MX - 62, 0, 'x'], ['Mustaqillik metro', 360, VZ[5], 'x'], ['Paxtakor metro', 560, VZ[7], 'x']
   ].map(([name, x, z, axis], id) => { const s = segments.find((q) => q.axis === axis && abs(q.c - (axis === 'x' ? z : x)) < 1 && (axis === 'x' ? x : z) > q.from - 20 && (axis === 'x' ? x : z) < q.to + 20), v = s.half - 1.35, u = clamp(axis === 'x' ? x : z, s.from + 12, s.to - 12), side = axis === 'x' ? (z === VZ[8] || z === MZ ? 1 : z === 0 ? -1 : id % 2 ? 1 : -1) : (x === 0 ? -1 : x === 824 ? 1 : id % 2 ? 1 : -1); return axis === 'x' ? { id, name, s, x: u, z: s.c + side * v, kx: u, kz: s.c + side * (s.half + 1.3) } : { id, name, s, x: s.c + side * v, z: u, kx: s.c + side * (s.half + 1.3), kz: u }; });
 
-  return { add, block: (x, z, hx, hz, h) => { const o = { x, z, hx, hz, h }; solids.push(o); drop(o, hx, hz); }, VX, VZ, MX, MZ, HALF, CURB, BACK, ROUND, ZEBRA, MEDIAN, ARCH, X0, X1, Z0, Z1, BELT, blocks, belts, nodes, segments, strip, things, solids, posts, lamps, signals, loose, stands, fountains, ramps, places, inside, blockAt, ground, surface, arch, lift, around, sight, sides, spot, random: R, halfX, halfZ };
+  return { add, block: (x, z, hx, hz, h) => { const o = { x, z, hx, hz, h }; solids.push(o); drop(o, hx, hz); }, ARENA, VX, VZ, MX, MZ, HALF, CURB, BACK, ROUND, ZEBRA, MEDIAN, ARCH, X0, X1, Z0, Z1, BELT, blocks, belts, nodes, segments, strip, things, solids, posts, lamps, signals, loose, stands, fountains, ramps, places, inside, blockAt, ground, surface, arch, lift, around, sight, sides, spot, random: R, halfX, halfZ };
 })();
