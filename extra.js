@@ -3,7 +3,7 @@
 const Extra = (() => {
   const { PI, sin, cos, abs, min, max, hypot, floor, atan2 } = Math, $ = (id) => document.getElementById(id);
   const HZ = City.Z1 + 3000, LINE = 2000, START = 200;
-  const PRICE = { byd: 0, gentra: 0, cobalt: 100000, malibu: 300000, u9: 900000, zayro: 250000, damas: 30000, matiz: 30000, nexia1: 40000, spark: 50000, nexia2: 60000, lacetti: 80000, nexia3: 90000, orlando: 140000, onix: 160000, captiva: 180000, tracker: 200000, equinox: 260000, traverse: 400000, tahoe: 600000 };
+  const PRICE = { byd: 0, gentra: 0, cobalt: 100000, malibu: 300000, u9: 900000, zayro: 500000, damas: 30000, matiz: 30000, nexia1: 40000, spark: 50000, nexia2: 60000, lacetti: 80000, nexia3: 90000, orlando: 140000, onix: 160000, captiva: 180000, tracker: 200000, equinox: 260000, traverse: 400000, tahoe: 600000 };
   const SPOIL = { byd: [-1.86, 1.66], gentra: [-1.98, 1.13], cobalt: [-2.12, 1.20], malibu: [-2.34, 1.14] };
   const RIMS = [['Zavod', [1, 1, 1]], ['Oltin', [2.2, 1.35, .25]], ['Qora', [.08, .08, .09]], ['Qizil', [1.9, .08, .06]]];
   const shop = { owned: [], up: {}, tank: {}, bonus: false, gift: '', level: 1 };
