@@ -9,11 +9,12 @@ const City = (() => {
   const CURB = .11, BACK = 8.6, ROUND = 6.5, ZEBRA = 5.2, MEDIAN = .95, ARCH = [312.1, 343.9, 1.1]; // bordyur, uygacha masofa, burchak radiusi, o'tish joyi, bo'luvchi yo'lak, ko'prik
 
   // --- kvartallar ---
-  const TYPES = ['mmoooomm', 'mmssssmm', 'ssbbbbss', '........', 'ssggppbs', 'sbgbssbs', 'ttssssdd', 'tttsstst'].map((r) => [...r]);
+  const TYPES = ['mmoogomm', 'mmssssmm', 'sgbbbgss', '........', 'ssggppgs', 'sbgbssbg', 'ttssssdd', 'tttsstsg'].map((r) => [...r]);
   const MERGED = [[0, 2, 3], [2, 4, 3], [4, 6, 3], [6, 8, 3], [4, 6, 4], [6, 8, 6], [0, 2, 6], [2, 4, 1]], blocks = [], grid = TYPES.map((r) => r.map(() => null)); // birlashgan kvartallar: ustundan, ustungacha, qator
   const rect = (x0, x1, z0, z1, kind, r = ROUND) => { const b = { id: blocks.length, x0, x1, z0, z1, kind, r, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 }; blocks.push(b); return b; };
   for (const [a, b, j] of MERGED) { const q = rect(VX[a] + halfX(a), VX[b] - halfX(b), VZ[j] + halfZ(j), VZ[j + 1] - halfZ(j + 1), j === 3 ? 'w' : TYPES[j][a]); for (let i = a; i < b; i++) grid[j][i] = q; }
   for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) if (!grid[j][i]) grid[j][i] = rect(VX[i] + halfX(i), VX[i + 1] - halfX(i + 1), VZ[j] + halfZ(j), VZ[j + 1] - halfZ(j + 1), TYPES[j][i]);
+  for (const k in Landmarks.MARK) { const [j, i] = k.split('_'); grid[j][i].mark = Landmarks.MARK[k]; }
   const BELT = 95, X0 = -HALF[1], X1 = VX[8] + HALF[1], Z0 = -HALF[1], Z1 = VZ[8] + HALF[1];
   const belts = { n: rect(X0 - BELT, X1 + BELT, Z0 - BELT, Z0, 'n', .1), s: rect(X0 - BELT, X1 + BELT, Z1, Z1 + BELT, 'n', .1), w: rect(X0 - BELT, X0, Z0, Z1, 'n', .1), e: rect(X1, X1 + BELT, Z0, Z1, 'n', .1) };
   const inside = (b, x, z) => { const a = abs(x - b.cx) - b.hx + b.r, c = abs(z - b.cz) - b.hz + b.r; return b.r - hypot(max(a, 0), max(c, 0)) - min(max(a, c), 0); }; // bordyurdan ichkariga masofa
@@ -102,11 +103,11 @@ const City = (() => {
     b.plaza = (x, z) => inside(b, x, z) > 5.5; for (let i = 0; i < 6; i++) { const x = b.cx + (i - 2.5) * 7, z = b.cz + (i % 2 ? 3 : -3); tree(x, z, 0, .95); } street(b, wideSides(b));
   };
   const park = (b) => { // markaziy bog': favvora, xiyobonlar, ustunli arka
-    add('town', Shapes.fountain, b.cx, b.cz, { r: 7, end: 260 }); add('town', Shapes.basin, b.cx, b.cz, { r: 7, end: 200, cast: false }); post(b.cx, b.cz, 6.2); fountains.push({ x: b.cx, z: b.cz });
-    b.paths = true; b.plaza = (x, z) => abs(z - b.cz) < 3.2 || abs(x - b.cx) < 3.2 || hypot(x - b.cx, z - b.cz) < 15;
+    Landmarks.statue(b, { add, post });
+    b.paths = true; b.plaza = (x, z) => abs(z - b.cz) < 3.2 || abs(x - b.cx) < 3.2 || hypot(x - b.cx, z - b.cz) < 15 || hypot(abs(x - b.cx) - 34, z - b.cz) < 8;
     const ax = b.x0 + 22; add('town', Shapes.arch, ax, b.cz, { a: PI / 2, k: .82, r: 14, end: 420 }); for (let i = 0; i < 8; i++) post(ax, b.cz + (i - 3.5) * 3.4 * .82, .42);
-    for (let i = 0; i < 120; i++) { const x = b.x0 + 9 + R() * (b.x1 - b.x0 - 18), z = b.z0 + 9 + R() * (b.z1 - b.z0 - 18); if (abs(z - b.cz) > 5.6 && abs(x - b.cx) > 5.6 && hypot(x - b.cx, z - b.cz) > 18 && hypot(x - ax, z - b.cz) > 9) tree(x, z, [3, 0, 1, 2, 2, 3][i % 6], 1.2); }
-    for (let u = b.x0 + 34; u < b.x1 - 12; u += 13) for (const s of [-1, 1]) if (abs(u - b.cx) > 17) { add('town', Shapes.bench, u, b.cz + s * 3.9, { a: s > 0 ? PI : 0, r: 1.2, end: 90, cast: false }); if (floor(u / 13) % 2) lamp(u + 4, b.cz + s * 3.8, s > 0 ? 0 : PI, 1.05, .7); }
+    for (let i = 0; i < 120; i++) { const x = b.x0 + 9 + R() * (b.x1 - b.x0 - 18), z = b.z0 + 9 + R() * (b.z1 - b.z0 - 18); if (abs(z - b.cz) > 5.6 && abs(x - b.cx) > 5.6 && hypot(x - b.cx, z - b.cz) > 18 && hypot(x - ax, z - b.cz) > 9 && hypot(abs(x - b.cx) - 34, z - b.cz) > 10) tree(x, z, [3, 0, 1, 2, 2, 3][i % 6], 1.2); }
+    for (let u = b.x0 + 34; u < b.x1 - 12; u += 13) for (const s of [-1, 1]) if (abs(u - b.cx) > 17 && abs(abs(u - b.cx) - 34) > 9) { add('town', Shapes.bench, u, b.cz + s * 3.9, { a: s > 0 ? PI : 0, r: 1.2, end: 90, cast: false }); if (floor(u / 13) % 2) lamp(u + 4, b.cz + s * 3.8, s > 0 ? 0 : PI, 1.05, .7); }
     street(b, wideSides(b));
   };
   const lot = (b) => { // katta avtoturargoh va savdo markazi: erkin burilish mashqi uchun joy
@@ -125,13 +126,13 @@ const City = (() => {
   const outskirts = () => {
     const { n, s, w, e } = belts, side = (b, k) => sides(b)[k], N = side(n, 1), So = side(s, 0), We = side(w, 3), Ea = side(e, 2), at = (S, v) => (S.ux || S.uz) > 0 ? v - (S.uz ? S.z : S.x) : (S.uz ? S.z : S.x) - v; // u koordinata
     const cut = (S, mid, gap, b) => { const m = at(S, mid), lo = BELT + 6, hi = S.len - lo; S.uz ? (row(S, 8, m - gap, HOMES.n), row(S, m + gap, S.len - 8, HOMES.n)) : (row(S, lo, m - gap, HOMES.n), row(S, m + gap, hi, HOMES.n)); };
-    cut(N, MX, 74); cut(So, MX, 62); cut(We, MZ, 50); cut(Ea, MZ, 52);
+    cut(N, MX, 74); cut(So, MX, 62); cut(We, MZ, 50); { const m = at(Ea, MZ), k = at(Ea, 150); row(Ea, 8, m - 52, HOMES.n); row(Ea, m + 52, k - 68, HOMES.n); row(Ea, k + 60, Ea.len - 8, HOMES.n); Landmarks.airport(X1 + BACK + 26, 150, { add, solid, post }); }
     for (const [S, wide] of [[N, 1], [So, 1], [We, 1], [Ea, 1]]) { const lo = S.uz ? 14 : BELT + 14; for (let u = lo; u < S.len - lo; u += 9.4) { const [x, z] = spot(S, u, 4); if (R() > .08) tree(x, z, R() > .4 ? 3 : 1, 1.3); const [bx, bz] = spot(S, u + 4.6, 4.1); if (R() > .4) tree(bx, bz, 2, 1.1); } const k = round((S.len - 2 * lo) / 28); for (let q = 0; q <= k; q++) { const [x, z] = spot(S, lo + (S.len - 2 * lo) / k * q, .75); lamp(x, z, S.a + PI, 2); } for (let u = lo; u < S.len - lo; u += 7) { const [x, z] = spot(S, u, 34 + R() * 22); if (R() > .25 && !near(x, z)) tree(x, z, R() > .6 ? 1 : 3, 1.7); } }
     // shimol: bozor
     const bz = Z0 - BACK - 34; add('town', Shapes.bazaar, MX, bz, { r: 26, end: 1200, soft: .7 }); post(MX, bz, 24.4); for (const s1 of [-1, 1]) { add('town', Shapes.bazaar, MX + s1 * 45, bz + 9, { k: .5, r: 14, end: 900, soft: .8 }); post(MX + s1 * 45, bz + 9, 12.2); }
     n.plaza = (x) => abs(x - MX) < 78; for (let i = 0; i < 7; i++) { const x = MX + (i - 3) * 15.5; if (i === 3) continue; stall(x, Z0 - 12.5, 0); } for (let i = 0; i < 16; i++) loose.push({ kind: 'crate', x: MX + (R() - .5) * 104, z: Z0 - 9.4 - R() * 1.2 });
     // sharq: madrasa
-    const mx = X1 + BACK + 20, G = (x, z, a, k) => turn(x, CURB, z, a, k), base = G(mx, MZ, -PI / 2, 5.3), sub = (s, x, y, z, k, o) => add('town', s, mx, MZ, { m: mul(base, T3.place(x, y, z, k)), r: 34, end: 1200, soft: .7, ...o }); sub(Shapes.portal, 0, 0, 0, 1, { seed: 1 }); for (const q of [-1, 1]) { sub(Shapes.wing, 3.6 * q, 0, -.2, 1, { seed: 2 }); sub(Shapes.wing, 7 * q, 0, -.2, 1, { seed: 2 }); sub(Shapes.tower, 9.2 * q, 0, .4, 1); post(mx, MZ + 9.2 * 5.3 * q, 2.6); } sub(Shapes.dome, 0, 2.7, -2.6, 1.08); solid(mx, MZ, 4, 47, 26); e.plaza = (x, z) => abs(z - MZ) < 54;
+    const mx = X1 + BACK + 20, G = (x, z, a, k) => turn(x, CURB, z, a, k), base = G(mx, MZ, -PI / 2, 5.3), sub = (s, x, y, z, k, o) => add('town', s, mx, MZ, { m: mul(base, T3.place(x, y, z, k)), r: 34, end: 1200, soft: .7, ...o }); sub(Shapes.portal, 0, 0, 0, 1, { seed: 1 }); for (const q of [-1, 1]) { sub(Shapes.wing, 3.6 * q, 0, -.2, 1, { seed: 2 }); sub(Shapes.wing, 7 * q, 0, -.2, 1, { seed: 2 }); sub(Shapes.tower, 9.2 * q, 0, .4, 1); post(mx, MZ + 9.2 * 5.3 * q, 2.6); } sub(Shapes.dome, 0, 2.7, -2.6, 1.08); solid(mx, MZ, 4, 47, 26); e.plaza = (x, z) => abs(z - MZ) < 54 || abs(z - 154) < 64;
     // janub: vokzal
     const sz = Z1 + BACK + 19; for (let i = -3; i <= 3; i++) if (i) add('town', Shapes.wing, MX + i * 13.6, sz, { a: PI, k: 4, r: 11, end: 1000, soft: .75, seed: 2 }); add('town', Shapes.clock, MX, sz - 1, { r: 9, end: 1200, soft: .7 }); solid(MX, sz, 48, 3, 12); solid(MX, sz - 1, 3.5, 3.5, 26); s.plaza = (x) => abs(x - MX) < 66;
     // g'arb: teleminora
@@ -143,11 +144,12 @@ const City = (() => {
     for (let i = 0; i < 14; i++) for (const s of [-1, 1]) { const a = -6 + i * 1.7 + R(), b = s * (22.5 + R() * 6); tree(MX + f[0] * a + r[0] * b, Z0 - 260 + f[1] * a + r[1] * b, 0, .9); }
   }
   };
-  const near = (x, z) => hypot(x - MX, z - Z0 + 40) < 75 || hypot(x - X1 - 40, z - MZ) < 64 || hypot(x - MX, z - Z1 - 34) < 62 || hypot(x - X0 + 50, z - MZ) < 50;
+  const near = (x, z) => hypot(x - MX, z - Z0 + 40) < 75 || hypot(x - X1 - 40, z - MZ) < 64 || x > X1 && abs(z - 154) < 72 || hypot(x - MX, z - Z1 - 34) < 62 || hypot(x - X0 + 50, z - MZ) < 50;
   const stall = (x, z, a) => { add('town', Shapes.stall, x, z, { a, r: 4, end: 150, seed: R() }); for (const sx of [-2.4, 2.4]) for (const sz of [-1.3, 1.3]) post(x + sx, z + sz, .06); stands.push({ x, z: z + (a ? -1.0 : 1.0), n: 0 }); };
 
   outskirts();
-  for (const b of blocks) { if (b.kind === 'p') park(b); else if (b.kind === 'g') towers(b); else if (b.kind === 'd') lot(b); else if (b.kind === 'w') water(b); else if (b.kind === 't') panels(b); else if (b.kind !== 'n') cityBlock(b); }
+  const mk = { add, solid, post, put, tree, lamp, street, wideSides, inside, fountains, CURB };
+  for (const b of blocks) { if (b.mark) Landmarks.fill(b.mark, b, mk); else if (b.kind === 'p') park(b); else if (b.kind === 'g') towers(b); else if (b.kind === 'd') lot(b); else if (b.kind === 'w') water(b); else if (b.kind === 't') panels(b); else if (b.kind !== 'n') cityBlock(b); }
 
   // bo'luvchi yo'lakdagi daraxt va gullar
   for (const s of strip) for (let u = s.from + 11; u < s.to - 9; u += 8.5) { const x = s.axis === 'x' ? u : s.c, z = s.axis === 'x' ? s.c : u; if (lift(x, z)) continue; if (floor(u / 8.5) % 3 === 0) tree(x, z, 1, .82); else { tree(x, z, 2, .8); tree(x + (s.axis === 'x' ? 2.6 : 0), z + (s.axis === 'x' ? 0 : 2.6), 2, .75); } }
@@ -175,8 +177,8 @@ const City = (() => {
 
   // --- buyurtma nuqtalari: yo'l cheti, nomi va mo'ljali ---
   const places = [
-    ['Chorsu bozori', MX - 26, 0, 'x'], ['Chorsu sharqi', MX + 40, 0, 'x'], ['Hazrati Imom', 824, MZ - 22, 'z'], ['Toshkent vokzali', MX + 24, VZ[8], 'x'], ['Toshkent teleminorasi', 0, MZ + 22, 'z'], ['Amir Temur xiyoboni', 470, VZ[4], 'x'], ["Milliy bog'", MX, 410, 'z'], ['Samarqand Darvoza', 664, VZ[6], 'x'], ['Avtoturargoh', 722 + 54, VZ[7], 'x'], ['Tashkent City', 356, MZ, 'x'], ['Shifoxona', 154, VZ[4], 'x'], ['Milliy universitet', 308, 514, 'z'], ['Navoiy teatri', 560, 198, 'x'], ['Milliy kutubxona', 256, 300, 'x'], ['Maktab', 102, 148, 'z'], ['Yunusobod mahallasi', 50, 98, 'x'], ['Olmazor mahallasi', 772, 98, 'x'], ['Chilonzor mahallasi', 154, VZ[7], 'x'], ["To'yxona", 620, 248, 'z'], ['Nonvoyxona', 516, 148, 'z'], ['Choyxona', 722, 248, 'z'], ['Paxtakor stadioni', 722, 712, 'z'], ["O'zbekiston mehmonxonasi", MX, 614, 'z'], ['Anhor sohili', 154, 300, 'x'], ['Sergeli uylari', 260, VZ[8], 'x'], ['IT Park', 0, 614, 'z'], ['Toshkent aeroporti', 824, 150, 'z'], ['Chorsu metro', MX - 62, 0, 'x'], ['Mustaqillik metro', 360, VZ[5], 'x'], ['Paxtakor metro', 560, VZ[7], 'x']
-  ].map(([name, x, z, axis], id) => { const s = segments.find((q) => q.axis === axis && abs(q.c - (axis === 'x' ? z : x)) < 1 && (axis === 'x' ? x : z) > q.from - 20 && (axis === 'x' ? x : z) < q.to + 20), v = s.half - 1.35, u = clamp(axis === 'x' ? x : z, s.from + 12, s.to - 12), side = axis === 'x' ? (z === VZ[8] || z === MZ ? 1 : z === 0 ? -1 : id % 2 ? 1 : -1) : (x === 0 ? -1 : x === 824 ? 1 : id % 2 ? 1 : -1); return axis === 'x' ? { id, name, s, x: u, z: s.c + side * v, kx: u, kz: s.c + side * (s.half + 1.3) } : { id, name, s, x: s.c + side * v, z: u, kx: s.c + side * (s.half + 1.3), kz: u }; });
+    ['Chorsu bozori', MX - 26, 0, 'x'], ['Chorsu sharqi', MX + 40, 0, 'x'], ['Hazrati Imom', 824, MZ - 22, 'z'], ['Toshkent vokzali', MX + 24, VZ[8], 'x'], ['Toshkent teleminorasi', 0, MZ + 22, 'z'], ['Amir Temur xiyoboni', 470, VZ[4], 'x'], ["Milliy bog'", MX, 410, 'z'], ['Samarqand Darvoza', 664, VZ[6], 'x'], ['Avtoturargoh', 722 + 54, VZ[7], 'x'], ['Tashkent City', 350, MZ, 'x', -1], ['Shifoxona', 154, VZ[4], 'x'], ['Milliy universitet', 308, 514, 'z'], ['Navoiy teatri', 568, 198, 'x', 1], ['Milliy kutubxona', 256, 300, 'x'], ['Maktab', 102, 148, 'z'], ['Yunusobod mahallasi', 50, 98, 'x'], ['Olmazor mahallasi', 772, 98, 'x'], ['Chilonzor mahallasi', 154, VZ[7], 'x'], ["To'yxona", 620, 248, 'z'], ['Nonvoyxona', 516, 148, 'z'], ['Choyxona', 722, 248, 'z'], ['Milliy stadion', 722, 712, 'z', 1], ["O'zbekiston mehmonxonasi", 620, 405, 'z', 1], ['Anhor sohili', 154, 300, 'x'], ['Sergeli uylari', 260, VZ[8], 'x'], ['IT Park', 0, 614, 'z'], ['Toshkent aeroporti', 824, 150, 'z'], ['Chorsu metro', MX - 62, 0, 'x'], ['Mustaqillik metro', 360, VZ[5], 'x'], ['Paxtakor metro', 560, VZ[7], 'x'], ['Mustaqillik maydoni', 256, MZ, 'x', -1], ['Humo Arena', 722, 514, 'z', 1], ['Minor masjidi', 140, 300, 'x', -1], ["Ko'kaldosh madrasasi", 480, 0, 'x', 1]
+  ].map(([name, x, z, axis, way], id) => { const s = segments.find((q) => q.axis === axis && abs(q.c - (axis === 'x' ? z : x)) < 1 && (axis === 'x' ? x : z) > q.from - 20 && (axis === 'x' ? x : z) < q.to + 20), v = s.half - 1.35, u = clamp(axis === 'x' ? x : z, s.from + 12, s.to - 12), side = way || (axis === 'x' ? (z === VZ[8] || z === MZ ? 1 : z === 0 ? -1 : id % 2 ? 1 : -1) : (x === 0 ? -1 : x === 824 ? 1 : id % 2 ? 1 : -1)); return axis === 'x' ? { id, name, s, x: u, z: s.c + side * v, kx: u, kz: s.c + side * (s.half + 1.3) } : { id, name, s, x: s.c + side * v, z: u, kx: s.c + side * (s.half + 1.3), kz: u }; });
 
   return { add, block: (x, z, hx, hz, h) => { const o = { x, z, hx, hz, h }; solids.push(o); drop(o, hx, hz); }, ARENA, VX, VZ, MX, MZ, HALF, CURB, BACK, ROUND, ZEBRA, MEDIAN, ARCH, X0, X1, Z0, Z1, BELT, blocks, belts, nodes, segments, strip, things, solids, posts, lamps, signals, loose, stands, fountains, ramps, places, inside, blockAt, ground, surface, arch, lift, around, sight, sides, spot, random: R, halfX, halfZ };
 })();
