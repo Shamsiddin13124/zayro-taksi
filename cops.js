@@ -50,16 +50,15 @@
 
   // --- zaryad tugadi ---
   const box = document.createElement('section'); box.id = 'empty'; box.hidden = true; box.setAttribute('role', 'dialog'); let later = false;
-  box.innerHTML = '<h2></h2><button type="button" class="main" id="e-tow"></button><button type="button" id="e-full"></button><button type="button" id="e-later">Keyinroq</button>'; document.body.appendChild(box);
+  box.innerHTML = '<h2></h2><button type="button" class="main" id="e-tow"></button><button type="button" id="e-later">Keyinroq</button>'; document.body.appendChild(box);
   let wait = 0, seenAt = 0;
   setInterval(() => {
     if (!window.Game || Game.phase !== 'play' || Extra.road || Rescue.on) { box.hidden = true; return; }
     if (Extra.tank() > 0) { later = false; box.hidden = true; return; }
     const c = Game.car, ev = !!c.spec.ev; if (later || Extra.charging || Job.busy || hypot(c.v[0], c.v[2]) > 1) return; if (box.hidden) wait = 5; const now = performance.now(); if (!Phone.open && $('menu').hidden) wait -= Math.min(.6, (now - seenAt) / 1000); seenAt = now; if (wait <= 0) { box.hidden = true; Rescue.start(); return; }
-    box.querySelector('h2').textContent = (ev ? 'Zaryad' : 'Benzin') + ' tugadi!'; $('e-full').textContent = 'Shu yerda 100%: 200 000 so\'m'; $('e-full').disabled = Job.save.money < 200000;
+    box.querySelector('h2').textContent = (ev ? 'Zaryad' : 'Benzin') + ' tugadi!';
     $('e-tow').textContent = "Evakuator, 100%: 500 000 so'm (" + Math.ceil(wait) + ' s)'; box.hidden = false;
   }, 300);
-  $('e-full').addEventListener('click', () => { if (!Extra.pay(200000)) return; Extra.fill(1); Extra.keep(); Sound.play('done'); box.hidden = true; Hud.note('100% to\'ldirildi: 200 000 so\'m', false, 3); });
   $('e-tow').addEventListener('click', () => { box.hidden = true; Rescue.start(); });
   $('e-later').addEventListener('click', () => { later = true; box.hidden = true; });
 })();
