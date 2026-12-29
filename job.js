@@ -102,6 +102,11 @@ const Job = (() => {
     let best = 1e9, idle = 0; // mashina yo'lini to'ssa, kutib qolmaydi
     queue.push((dt) => { const there = move(man, { x: to.kx, z: to.kz }, dt, 1.6), d = hypot(to.kx - man.x, to.kz - man.z); if (d < best - .03) { best = d; idle = 0; } else idle += dt; pose(man, !there); return there || idle > .8 || hypot(man.x - G.car.p[0], man.z - G.car.p[2]) > 5.2; });
   };
+  const swap = (gate, seatIn) => { // yo'lovchi tushadi, yukini oladi va kelgan boshqa taksiga o'tiradi. gate: taksi eshigi oldi, seatIn: o'rindiq
+    state = 'swap'; route = null; show('ride', false); show('bars', false); Hud.turn(null); leaving(1); queue.pop(); let k = 0;
+    queue.push(walkTo(gate), run(() => G.sound('open')), (dt) => { k = min(1, k + dt / .8); const a = gate(), b = seatIn(), e = k * k * (3 - 2 * k); man.ghost = true; man.x = a.x + (b.x - a.x) * e; man.z = a.z + (b.z - a.z) * e; man.y = City.ground(a.x, a.z) - .34 * e; face(man, atan2(b.z - a.z, b.x - a.x), dt); man.swing = e > .45 ? -20 : .8; return k >= 1; }, run(() => { man.gone = true; man.item = null; G.sound('close'); }));
+    return (dt) => { scene(dt); return !queue.length; };
+  };
   const move = (p, q, dt, v = 1.7) => { const dx = q.x - p.x, dz = q.z - p.z, d = hypot(dx, dz), s = min(d, v * dt); if (d > .02) { p.x += dx / d * s; p.z += dz / d * s; p.yaw += wrap(atan2(dz, dx) - p.yaw) * min(1, dt * 9); } p.y = City.ground(p.x, p.z); p.phase += s * 5.07 / p.k; p.v = d > .1 ? v : 0; Life.gait(p, d > .1 ? 1 : 0, dt); return d < .12; };
   const finish = () => { // hisob
     const f = who.f, late = max(0, clock / limit - 1), s = clamp(5 - (1 - soft) * 3 * min(1.3, f.soft + .25) - late * 3.2 * f.fast - min(1.2, crashes * .4) - reds * .35, 1, 5), stars = Math.round(s * 10) / 10, rate = stars >= 4.7 ? .22 : stars >= 4.2 ? .10 : 0, tip = Math.round(who.pay * (rate + (f.horn && horn > 1.5 ? .25 : 0)) / 500) * 500, total = who.pay + tip - fines; save.money = max(0, save.money + total); save.rides++; save.stars += stars; keep(); purse();
@@ -151,6 +156,6 @@ const Job = (() => {
   };
   const hit = (v) => { if (state === 'ride' && v > 1.4) { crashes++; soft = max(0, soft - v * .035 * (.5 + who.f.soft)); say('crash'); } };
   let treated = null; const treat = (k = .2, text = 'Suv uchun rahmat!') => { if (state !== 'ride' || treated === who) return false; treated = who; soft = min(1, soft + k); Hud.talk(text); return true; };
-  return { treat, bind: (g) => { G = g; }, step: (dt) => { step(dt); rules(); tidy(); }, accept, skip, next, mode, hit, actors, get busy() { return state === 'board' || state === 'leave'; }, get rider() { return rider; }, get man() { return man; }, radars: RADARS, load, save, purse, keep, pay: (n) => { if (save.money < n) return false; save.money -= n; keep(); purse(); return true; },
+  return { treat, swap, bind: (g) => { G = g; }, step: (dt) => { step(dt); rules(); tidy(); }, accept, skip, next, mode, hit, actors, get busy() { return state === 'board' || state === 'leave'; }, get rider() { return rider; }, get man() { return man; }, radars: RADARS, load, save, purse, keep, pay: (n) => { if (save.money < n) return false; save.money -= n; keep(); purse(); return true; },
     get state() { return state; }, get route() { return route; }, get goal() { return state === 'pickup' ? from : state === 'ride' ? to : null; }, get who() { return who; }, yes: () => { if (state === 'offer') accept(); else if (state === 'bill') next(); } };
 })();

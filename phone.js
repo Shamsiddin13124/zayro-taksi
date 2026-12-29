@@ -42,10 +42,10 @@ const Phone = (() => {
   const bind = (game) => { G = game;
     $('b-phone').addEventListener('click', show); $('ph-close').addEventListener('click', close); $('ph-back').addEventListener('click', back); $('phone').addEventListener('click', (e) => { if (e.target === $('phone')) close(); }); $('ph-cancel').addEventListener('click', () => { cancel(); close(); });
     $('ph-near').addEventListener('click', () => { const s = Extra.nearestStation(G.car.p[0], G.car.p[2], !!G.car.spec.ev); set({ x: s.x, z: s.z, kx: s.x, kz: s.z }, s.ev ? 'Zaryadlash shoxobchasi' : 'Zapravka'); });
-    $('ph-tow').addEventListener('click', () => { close(); cancel(); G.tow(Extra.evac(G.car)); });
+    $('ph-tow').addEventListener('click', () => { close(); Rescue.start(); });
     cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(), x = OX + (e.clientX - r.left) / r.width * W, z = OZ + (e.clientY - r.top) / r.height * H; set(onRoad(x, z), 'Belgilangan joy'); });
     addEventListener('keydown', (e) => { if (e.repeat) return; if (open && (e.code === 'Escape' || e.code === 'KeyG')) { e.stopImmediatePropagation(); if (e.code === 'KeyG') close(); else back(); } else if (e.code === 'KeyG') show(); }, true);
     cv.width = 900; cv.height = Math.round(900 * H / W);
   };
-  return { bind, go, batt, set, tow: () => { close(); cancel(); G.tow(Extra.evac(G.car)); }, road: () => { close(); G.road(); }, step, cancel, show, close, onRoad, get nav() { return nav; }, get open() { return open; } };
+  return { bind, go, batt, set, tow: () => { close(); Rescue.start(); }, road: () => { close(); G.road(); }, step, cancel, show, close, onRoad, get nav() { return nav; }, get open() { return open; } };
 })();

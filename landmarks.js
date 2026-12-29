@@ -124,5 +124,5 @@ const Landmarks = (() => {
   const SIGNED = [...MORE.map((m) => [m[1], m[0]]), ['Chorsu metro', 0], ['Mustaqillik metro', 0], ['Paxtakor metro', 0]];
   for (const [name, t] of SIGNED) { const n = name.length, h = min(.78, 7.6 / (n * .92)), w = n * h * .92 / 2 + .35, y = 3.5; // eni 8 m dan oshmaydi, tagidan odam bemalol o'tadi
     const s = part(() => { for (const q of [-1, 1]) rod([q * (w - .12), 0, 0], [q * (w - .12), y + .72, 0], .065, .065, 0, STEEL, 8); box([0, y, 0], [w, .66, .07], 0, TINT[t]); box([0, y + .70, 0], [w + .06, .05, .12], 0, t === 1 ? GOLD : WHT); letters(name.toUpperCase(), y - h / 2, .13, h, [.92, .92, .86]); }); s.rare = true; s.wide = w; Shapes['sign ' + name] = s; }
-  return { MARK, MORE, SIGNED, fill, statue, airport };
+  return { letters, MARK, MORE, SIGNED, fill, statue, airport };
 })();

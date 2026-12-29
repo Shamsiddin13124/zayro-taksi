@@ -29,7 +29,7 @@ const Extra = (() => {
   const wallet = () => { $('wallet').textContent = Hud.sum(Job.save.money) + " so'm"; };
 
   // --- DPS quvishi: patrul o'yinchi yurgan izdan boradi, shuning uchun devorga urilmaydi ---
-  let trail = [], cop = null, fast = 0, calm = 0, caught = 0, chaseT = 0, wanted = false, towAt = null;
+  let trail = [], cop = null, fast = 0, calm = 0, caught = 0, chaseT = 0, wanted = false;
   const police = (car, dt) => {
     const x = car.p[0], z = car.p[2], last = trail[trail.length - 1], v = hypot(car.v[0], car.v[2]);
     if (!last || hypot(x - last[0], z - last[1]) > 1) trail.push([x, z, last ? last[2] + hypot(x - last[0], z - last[1]) : 0]);
@@ -56,12 +56,11 @@ const Extra = (() => {
     const v = hypot(car.v[0], car.v[2]), ev = !!car.spec.ev, before = tank(); let level = before - v * dt / 12000 * min(6, 1 + (v * 3.6 / 90) ** 2) * (car.spec.turbo ? 1.5 : 1);
     if (ev && car.input.brake > .1 && v > 3 && car.gear > 0) level += v * dt / 30000 * car.input.brake; // rekuperatsiya: tormozda zaryad qaytadi
     fill(level);
-    if (towAt && hypot(towAt.x - car.p[0], towAt.z - car.p[2]) > 10) towAt = null;
     const at = stations.find((s) => s.ev === ev && hypot(s.x - car.p[0], s.z - car.p[2]) < 6) || null; charge = null;
     if (at !== lastAt) { lastAt = at; paid = 0; poor = false; }
     if (at && v < 1 && tank() < .999) {
       if (!at.busy) { at.busy = true; Sound.play('plug'); }
-      const add = min(1 - tank(), dt * .12), price = add * (towAt === at ? 300000 : 100000); paid += price; const whole = Math.floor(paid); if (whole >= 100) { if (Job.pay(whole)) paid -= whole; else { poor = true; paid = 0; } }
+      const add = min(1 - tank(), dt * .12), price = add * 100000; paid += price; const whole = Math.floor(paid); if (whole >= 100) { if (Job.pay(whole)) paid -= whole; else { poor = true; paid = 0; } }
       fill(tank() + add); charge = at;
       if (tank() >= .999) { fill(1); Hud.note(ev ? 'Zaryad 100%' : "Bak to'ldi", false, 2); Sound.play('done'); keep(); }
     } else for (const s of stations) s.busy = false;
@@ -70,7 +69,7 @@ const Extra = (() => {
     if (now <= 0 && before > 0) { Sound.play('low'); Hud.note((ev ? 'Zaryad' : 'Benzin') + ' tugadi!', true, 4); }
     if (now <= 0) { car.input.gas = 0; if (v < 1) { car.input.brake = 0; car.input.hand = 1; } } // bo'sh: mashina to'xtab qoladi
     if ((saveT += dt) > 5) { saveT = 0; keep(); }
-    const box = $('charge'); box.hidden = !charge; if (charge) box.textContent = (ev ? '⚡ Zaryadlanmoqda ' : '⛽ Quyilmoqda ') + (now * 100).toFixed(0) + '% · 1% = ' + (towAt === at ? '3 000' : '1 000') + " so'm" + (poor ? ' · pul yetmadi' : '');
+    const box = $('charge'); box.hidden = !charge; if (charge) box.textContent = (ev ? '⚡ Zaryadlanmoqda ' : '⛽ Quyilmoqda ') + (now * 100).toFixed(0) + '% · 1% = ' + '1 000' + " so'm" + (poor ? ' · pul yetmadi' : '');
     gauge(car);
   };
   const gauge = (car) => { const now = tank(); $('fuel-fill').style.width = (now * 100).toFixed(0) + '%'; $('fuel').classList.toggle('low', now < .15); $('fuel-name').textContent = (car.spec.ev ? 'Zaryad ' : 'Benzin ') + (now * 100).toFixed(0) + '%'; };
@@ -104,12 +103,7 @@ const Extra = (() => {
   };
 
   const carOf = (o, col, model) => ({ id: model, kind: 0, x: o.x, z: o.z, m: T3.heading(o.x, City.ground(o.x, o.z), o.z, o.yaw || 0), col, spin: o.spin, steer: 0, brake: 0, turn: 0, lit: 0 });
-  const evac = (car) => { // evakuator: eng yaqin shoxobchaga, u yerda 1% = 3 000 so'm
-    const s = nearestStation(car.p[0], car.p[2], !!car.spec.ev); towAt = s; trail = []; cop = null; Life.clearRoad(s.x, s.z, 11);
-    if (Job.save.money < 3000 && tank() < .1) { fill(.1); keep(); Hud.note("Pulingiz yo'q: 10% bepul berildi", false, 4); } else Hud.note("Evakuator olib keldi: 1% = 3 000 so'm", false, 3.5);
-    return s;
-  };
-  const api = { load, evac, alarm: () => { if (!cop && calm <= 0) wanted = true; },
+  const api = { load, gauge, calmDown: () => { trail = []; cop = null; },  alarm: () => { if (!cop && calm <= 0) wanted = true; },
     id: 'byd', tank, fill, nearestStation, get charging() { return charge; }, HZ, PRICE, SPOIL, RIMS, shop, upOf, owns, cost, tune, wallet, keep, pay, stations, goRoad, goCity,
     get road() { return road; }, get race() { return race; }, get cop() { return cop; }, get bots() { return bots; },
     step: (car, dt) => { if (road) { racing(car, dt); return rails(car, dt); } police(car, dt); fuel(car, dt); return false; },

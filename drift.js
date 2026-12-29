@@ -49,10 +49,6 @@ const Drift = (() => {
   const gc = Extra.goCity, gr = Extra.goRoad;
   Extra.goCity = () => { stop(); gc(); };
   Extra.goRoad = (...a) => { stop(); return gr(...a); };
-  // Evakuator: mashinani shoxobchaga tushirgach, DAF LF avtovoz oldinda 3 s turadi va yo'l bo'ylab jo'nab ketadi
-  const evac0 = Extra.evac, scene1 = Extra.scene; let tow = null;
-  Extra.evac = (car) => { const s = evac0(car); tow = { x: s.x + 11, z: s.z, t0: null }; return s; };
-  Extra.scene = (car, T) => { const L = scene1(car, T); if (tow) { if (tow.t0 === null) tow.t0 = T; const t = T - tow.t0, k = max(0, t - 3); if (t > 9) tow = null; else L.push({ s: 'tow', shape: Shapes.tow, m: T3.heading(tow.x + 1.6 * k * k, 0, tow.z, 0) }); } return L; };
   const repair = () => { delete flats()[Extra.id]; Extra.keep(); };
 
   // --- ulanishlar va ko'rsatma ---

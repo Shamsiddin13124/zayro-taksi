@@ -349,3 +349,5 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; color: var(--soft) }
 #phone .tabs2.slim button { min-height: 40px; padding: 0 4px; font-size: 14px }
 #phone .tabs2 { display: flex; gap: 6px; margin-bottom: 8px } #ph-view .tabs2 { margin: 0 } #phone .tabs2 button { flex: 1 }
 @media (max-height: 420px) { #ph-body { border-width: 5px; border-radius: 26px } #ph-top { min-height: 44px } #ph-apps i { width: 50px; height: 50px; border-radius: 15px } #ph-apps svg { width: 28px; height: 28px } #ph-apps { gap: 3px 4px; grid-template-columns: repeat(5, 1fr) } #phone #ph-apps button { gap: 4px; font-size: 12.500px } }
+
+#b-skip { position: absolute; right: 14px; bottom: 14px; z-index: 2; min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 700; pointer-events: auto } #b-skip[hidden] { display: none } #hud.film > :not(#note, #talk, #charge, #b-skip, #purse, #fuel, #tools) { visibility: hidden !important }
