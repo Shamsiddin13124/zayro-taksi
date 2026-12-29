@@ -19,7 +19,7 @@ const Drift = (() => {
   const stop = () => { if (!on) return; on = false; $('race').hidden = true; };
   const burst = (car) => { // balon yorildi: mashina o'sha tomonga tortadi, ta'mirlash narxi 500 000
     const rear = [car.wheels[2], car.wheels[3]], w = rear[0].slide >= rear[1].slide ? rear[0] : rear[1];
-    flats()[Extra.id] = { side: w.side }; heat = 0; Extra.keep(); Sound.play('hiss'); Sound.play('bad', .6); Hud.flash(); Hud.note("Balon yorildi! Almashtirish: 500 000 so'm", true, 4.5);
+    flats()[Extra.id] = { side: w.side }; heat = 0; Extra.keep(); Sound.play('bam'); setTimeout(() => Sound.play('hiss'), 160); Game.cam.shake = 1; Hud.flash(); Hud.note("Balon yorildi! Almashtirish: 500 000 so'm", true, 4.5);
   };
   const zone = (car, dt) => {
     const x0 = A.x - A.hx - EDGE, x1 = A.x + A.hx + EDGE, z0 = A.z - A.hz - EDGE, z1 = A.z + A.hz + EDGE, x = car.p[0], z = car.p[2];
