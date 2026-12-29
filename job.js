@@ -57,7 +57,7 @@ const Job = (() => {
   const reach = (a, b) => abs(a.x - b.x) + abs(a.z - b.z);
 
   const offer = () => { // yangi buyurtma: o'yinchiga yaqinroq joydan
-    const c = G.car, near = (p) => hypot(p.x - c.p[0], p.z - c.p[2]); let f, a, b; for (let i = 0; i < 60; i++) { f = pick(FOLK); if (f === lastFolk) continue; b = place(pick(f.to)); a = f.from ? place(pick(f.from)) : pick(City.places); const d = near(a), l = reach(a, b); if (a !== b && l > (first ? 260 : 380) && l < 1150 && d > 60 && d < (i < 40 ? (first ? 230 : 380) : 700)) break; }
+    const c = G.car, near = (p) => hypot(p.x - c.p[0], p.z - c.p[2]); let f, a, b; for (let i = 0; i < 60; i++) { f = pick(FOLK); if (f === lastFolk) continue; b = R() < .5 && /Buvi|Tadbirkor|Sayyoh/.test(f.kind) ? pick(City.places) : place(pick(f.to)); a = f.from ? place(pick(f.from)) : pick(City.places); const d = near(a), l = reach(a, b); if (a !== b && l > (first ? 260 : 380) && l < 1150 && d > 60 && d < (i < 40 ? (first ? 230 : 380) : 700)) break; }
     lastFolk = f; first = false; const name = pick(f.names), style = typeof f.looks === 'number' ? f.looks : f.looks[name] || 0, km = reach(a, b) / 1000; order = { f, name, a, b, km, style, pay: Math.round((9000 + km * 6500 * (f.fast > 1 ? 1.25 : 1)) / 500) * 500 };
     set('o-kind', f.kind + ', ' + Hud.far(near(a)) + ' narida kutyapti'); set('o-name', name); set('o-way', a.name + 'dan ' + ga(b.name) + 'cha, ' + Hud.far(km * 1000) + ', ' + sum(order.pay) + ' so\'m'); set('o-wish', f.wish); show('offer', true); state = 'offer'; t = 0; G.sound('order');
   };

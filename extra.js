@@ -125,6 +125,11 @@ const Extra = (() => {
 
   // --- shahardagi zapravka va metro binolari ---
   for (const s of stations) { City.add('town', s.ev ? Shapes.charger : Shapes.station, s.px, s.pz + 2, { r: 8, end: 260 }); City.block(s.px, s.pz + 2, 2.2, .5, 2); }
-  for (const p of City.places) if (/metro/.test(p.name)) { const dx = p.kx - p.x, dz = p.kz - p.z, l = hypot(dx, dz) || 1, x = p.kx + dx / l * 3.6, z = p.kz + dz / l * 3.6; City.add('town', Shapes.metro, x, z, { a: atan2(dx, dz) + PI, r: 6, end: 260 }); City.block(x, z, 1.4, 1.4, 3); }
+  for (const p of City.places) { const sign = Shapes['sign ' + p.name], metro = /metro/.test(p.name); if (!sign && !metro) continue; const dx = p.kx - p.x, dz = p.kz - p.z, l = hypot(dx, dz) || 1, nx = dx / l, nz = dz / l, a = atan2(dx, dz) + PI;
+    const at = (u, d) => [p.kx + nx * d + nz * u, p.kz + nz * d - nx * u], room = (x, z, r) => City.around(x, z, r + 2).reduce((m, o) => min(m, o.hx ? max(abs(o.x - x) - o.hx, abs(o.z - z) - o.hz) : hypot(o.x - x, o.z - z) - (o.r || 0)), r);
+    const best = (list, d, spread, need) => { let q = null, w = -9; for (const u of list) { const k = min(...spread.map((v) => room(...at(u + v, d), need))) - abs(u) * .01; if (k > w) { w = k; q = u; } } return [q, w]; }, U = Array.from({ length: 25 }, (_, i) => i * .75 - 9);
+    let mu = 0; if (metro) { mu = best(U, 3.6, [0], 2.4)[0]; const [x, z] = at(mu, 3.6); City.add('town', Shapes.metro, x, z, { a, r: 6, end: 260 }); City.block(x, z, 1.4, 1.4, 3); }
+    if (sign) { const w = sign.wide - .12, u = best(U, -.6, [-w, -w * .5, 0, w * .5, w], .8)[0]; const [x, z] = at(u, -.6); City.add('town', sign, x, z, { a, r: 7, h: 5, end: 230 }); for (const v of [-w, w]) { const [px, pz] = at(u + v, -.6); City.block(px, pz, .08, .08, 4); }
+      if (/bozori/.test(p.name)) for (const side of [-1, 1]) { const [q, k] = best(U.filter((v) => v * side > 2.6), 4.4, [-1.8, 0, 1.8], 2); if (k < .7) continue; const [sx, sz] = at(q, 4.4); City.add('town', Shapes.stall, sx, sz, { a: a, r: 4, end: 150, seed: Math.random() }); City.block(sx, sz, abs(nx) > .5 ? 1.2 : 2.3, abs(nx) > .5 ? 2.3 : 1.2, 1.2); } } }
   return api;
 })();
