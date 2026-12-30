@@ -31,7 +31,8 @@ void main() { vW = aP; vN = aN; vU = aU; vV = aV; gl_Position = uVP * vec4(aP, 1
 precision highp float; precision highp int;
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; layout(location=3) in float aK;
 layout(location=4) in mat4 iM; layout(location=8) in vec4 iA; layout(location=9) in vec4 iB;
-uniform mat4 uVP; out vec3 vW, vN, vO, vC, vM; flat out int vK; flat out vec4 vI; flat out vec4 vJ;
+uniform mat4 uVP; uniform vec4 uPz[6]; out vec3 vW, vN, vO, vC, vM; flat out int vK; flat out vec4 vI; flat out vec4 vJ;
+void tip(inout vec3 p, inout vec3 n, float y, float z, float a) { float c = cos(a), s = sin(a); p.y -= y; p.z -= z; p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c); p.y += y; p.z += z; n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); }
 void bend(inout vec3 p, inout vec3 n, float y, float a) { float c = cos(a), s = sin(a); p.y -= y; p.xy = vec2(p.x * c - p.y * s, p.x * s + p.y * c); p.y += y; n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
 void yaw(inout vec3 p, inout vec3 n, float a) { float c = cos(a), s = sin(a); p.xz = vec2(p.x * c - p.z * s, p.x * s + p.z * c); n.xz = vec2(n.x * c - n.z * s, n.x * s + n.z * c); }
 float bell(float x, float w) { return exp(-x * x / (w * w)); }
@@ -44,6 +45,22 @@ vec3 leg(float t, float g) {
 float tall(vec3 l) { return .40 * cos(l.x) + .415 * cos(l.x - l.y) + .150 * sin(max(-l.z, 0.)) + .055 * sin(max(l.z, 0.)); } // shu oyoqda turganda tos balandligi
 void main() {
   vec3 p = aP, n = aN; float f = iB.z, md = iB.w < -5. ? floor(-iB.w / 10.) : 0., g = md > 0. ? -iB.w - 10. * md : max(iB.w, 0.), up = md > 0. ? 0. : max(-iB.w, 0.), calm = 1. - min(g, 1.), s = iA.a, t = fract(f / 6.2831853), y = aP.y; int b = int(aC.x + .5);
+  if ((b == 3 || b == 4) && aC.z > .5) { // barmoqlar kaftga qarab bukiladi
+    float sd = b == 3 ? -1. : 1., z0 = sd * (abs(p.z) > .19 ? .197 : .180), u = md == 5. ? (b == 3 ? uPz[4].x : uPz[4].y) : .30 + .10 * min(g, 1.); int d = int(aC.z + .5);
+    if (d < 5) { float e = u * (1. + .10 * float(d - 1)), l = d == 1 ? .071 : d == 2 ? .079 : d == 3 ? .073 : .057; tip(p, n, .834 - l * .76, z0, sd * e * .70 * smoothstep(.834 - l * .70, .834 - l * .82, y)); tip(p, n, .834 - l * .44, z0, sd * e * 1.0 * smoothstep(.834 - l * .37, .834 - l * .51, y)); tip(p, n, .834, z0, sd * e * .85 * smoothstep(.842, .824, y)); }
+    else { tip(p, n, .846, z0, sd * u * .45 * smoothstep(.858, .834, y)); bend(p, n, .846, -u * .35 * smoothstep(.858, .834, y)); }
+  }
+  { int pk = int(iB.y + .5); bool own = pk > 9999; if ((b == 3 || b == 4) && int(aC.y + .5) == 1 && (own ? pk / 1000 % 10 == 1 : pk == 0 && fract(s * 6.7) > .45)) { float z0 = b == 3 ? -.197 : .197, q = mix(1., .70, smoothstep(1.17, .94, y)); p.x *= q; p.z = z0 + (p.z - z0) * q; } } // kalta yengda bilak ingichkalashadi
+  if (md == 5.) { // qahramonning holati: o'tirish, yotish, qo'l harakatlari (walk.js hisoblaydi)
+    vec4 P0 = uPz[0], P3 = uPz[3]; float br = .004 * sin(f * 1.6), fz = mix(.94, 1.12, fract(s * 5.3)); if (b == 0 || b == 8) p.xz *= mix(1., fz, smoothstep(1.47, 1.36, y)); if (b == 3 || b == 4) p.z += (b == 3 ? -1. : 1.) * .15 * (fz - 1.);
+    if (b == 0 || b == 8) p.x += br * bell(y - 1.27, .13) * step(0., p.x);
+    if (b == 1 || b == 2) { vec2 L = b == 1 ? P0.xy : P0.zw; bend(p, n, .085, (L.y - L.x) * smoothstep(.135, .075, y)); bend(p, n, .50, -L.y * smoothstep(.58, .42, y)); bend(p, n, .90, L.x * smoothstep(1.0, .84, y)); }
+    else if (b == 0 || b == 8) { float side = smoothstep(-.07, .07, p.z); if (b == 8) bend(p, n, .50, -mix(P0.y, P0.w, side) * smoothstep(.60, .40, y)); bend(p, n, .92, mix(P0.x, P0.z, side) * smoothstep(.99, .83, y) * .96); }
+    else if (b == 3 || b == 4) { vec4 A = b == 3 ? uPz[1] : uPz[2]; float sd = b == 3 ? -1. : 1., z0 = sd * .19, w = smoothstep(1.21, 1.07, y), q = smoothstep(1.49, 1.38, y), zt = sd * (.185 + .15 * (fz - 1.)); z0 += sd * .15 * (fz - 1.); p.x -= .002; p.z -= zt; yaw(p, n, -sd * (b == 3 ? uPz[5].x : uPz[5].y) * smoothstep(1.12, .92, y)); p.x += .002; p.z += zt; bend(p, n, .905, (b == 3 ? uPz[4].z : uPz[4].w) * smoothstep(.93, .885, y)); tip(p, n, 1.14, z0, -sd * A.w * w); bend(p, n, 1.14, A.y * w); tip(p, n, 1.42, z0, sd * A.z * q); bend(p, n, 1.42, A.x * q); }
+    if (b == 5) { float w = smoothstep(1.44, 1.56, y); yaw(p, n, P3.z * w); bend(p, n, 1.50, -P3.y * w); }
+    if (b != 1 && b != 2) bend(p, n, .93, -P3.x * (b == 0 || b == 8 ? smoothstep(.92, 1.12, y) : 1.));
+    p.y -= P3.w; vec4 w = iM * vec4(p, 1.); vK = 58; vI = iA; vJ = iB; vW = w.xyz; vN = mat3(iM) * n; vO = aP; vC = aC; vM = aN; gl_Position = uVP * w; return;
+  }
   if (md > 3.5) { vec4 w = iM * vec4(p, 1.); vK = 58; vI = iA; vJ = iB; vW = w.xyz; vN = mat3(iM) * n; vO = aP; vC = aC; vM = aN; gl_Position = uVP * w; return; } // mashinada o'tirgan odam: gavdasi tayyor
   vec3 A = leg(t, g), B = leg(fract(t + .5), g); float c = cos(6.2831853 * t), fat = mix(.94, 1.12, fract(s * 5.3));
   if (b == 0 || b == 8) { p.xz *= mix(1., fat, smoothstep(1.47, 1.36, y)); p.x += .004 * sin(f * 1.6) * calm * bell(y - 1.27, .13) * step(0., p.x); }
@@ -422,6 +439,7 @@ void main() {
   else if (m == 6) { vec2 q = fract(vec2(atan(p.z, p.x) * 1.273, (p.y - 1.704) * 18.)) - .5; q.x += (q.y + .1) * abs(q.y + .1) * .9; float r = length(q * vec2(2.4 + 2.2 * q.y, 1.05)); base = mix(vec3(.010), vec3(.58), on((r - .30) * .05)); base = mix(base, vec3(.010), on((abs(r - .17) - .035) * .05)); /* qalampir gul */ base = mix(base, vec3(.60), stripe(p.y - 1.704, .0022)); }
   else if (m == 8) { vec3 c1 = mix(vec3(.66, .63, .58), mix(vec3(.30, .10, .12), vec3(.12, .20, .26), step(.5, fract(s * 6.1))), step(.55, fract(s * 2.3))); vec2 q = vec2(atan(p.z, p.x) * 6., p.y * 30.), c = floor(q); base = mix(c1, mix(c1 * .45, vec3(.50, .16, .14), hash(c)), on((length(fract(q) - .5) - .15) * .04)); fold = .8; }
   else if (m == 9) base = vec3(.70, .71, .73);
+  else if (m == 10) { base = skin * vec3(1.22, 1.12, 1.10) + vec3(.05, .02, .02); gloss = .30; hard = 50.; } // tirnoq
 
   if (m == 0) { gloss = .055; hard = 18.; wrap = .30; if (b > 2 && b < 5) base *= 1. - .16 * smoothstep(.80, .77, p.y); if (b == 5) {
     base *= 1. - .42 * smoothstep(1.535, 1.505, p.y) * step(p.x, .07); // iyak ostidagi soya

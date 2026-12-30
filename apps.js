@@ -12,7 +12,7 @@ const Apps = (() => {
 
   // --- uylar: sotib olinadi; asosiy uyda mashina tekin to'ldiriladi va tuzatiladi, qolganlari ijara beradi ---
   const RENT = .005, homes = City.plots.map((q, i) => { const [px, pz] = q.w(...Hovli.PARK); return { id: q.o.id, i, name: q.o.name, price: q.o.price, kind: 1, col: '#e4cfa4', plot: q, ...q.road, px, pz }; });
-  let shown = null; const pics = (h) => ['zal', 'oshxona', 'yotoq', 'hovli'].map((n) => 'img/uy' + h.i + '-' + n + '.webp'), NAMES = ['Zal', 'Oshxona', 'Yotoqxona', 'Hovli'];
+  let shown = null; const pics = (h) => ['zal', 'oshxona', 'yotoq', 'hammom', 'hovli'].map((n) => 'img/uy' + h.i + '-' + n + '.webp'), NAMES = ['Zal', 'Oshxona', 'Yotoq', 'Hammom', 'Hovli'];
   const owns = (id) => S().homes.includes(id), main = () => homes.find((h) => h.id === S().home), rented = () => homes.filter((h) => owns(h.id) && h.id !== S().home);
   const rent = () => rented().reduce((a, h) => a + h.price, 0) * RENT * max(0, Job.save.rides - S().rentAt), collect = () => { const n = rent(); S().rentAt = Job.save.rides; if (n) earn(n); return n; };
   const photo = (h, k, cls) => { const i = document.createElement('img'); i.src = pics(h)[k]; i.alt = h.name + ': ' + NAMES[k].toLowerCase(); i.className = cls; i.loading = 'lazy'; i.decoding = 'async'; return i; };
