@@ -92,6 +92,7 @@ const Physics = (() => {
     shiftTo(to) { if (this.shift || to < 1 || to > 6 || to === this.gear) return; this.shift = { from: this.gear, to, t: 0, len: to > this.gear ? .26 : .22 }; }
 
     step(dt) { // bir kadr: 1/480 sekundlik bo'laklarga bo'linadi
+      if (this.p.every(isFinite) && this.v.every(isFinite)) this.good = [this.p[0], this.p[2], this.yaw]; else if (this.good) this.place(...this.good); // hisob buzilsa, oxirgi to'g'ri joyga qaytadi
       dt = min(dt, .05); this.driver(dt); this.rest = (this.rest || 0) + dt; const [ax, ay, az] = this.v; let n = 0;
       for (const w of this.wheels) { // yuza va ko'ndalang qiyalik kadrda bir marta
         w.surface = this.world.surface(w.px, w.pz); const e = .12; w.tilt = (this.world.ground(w.px + this.R[0] * e, w.pz + this.R[2] * e) - this.world.ground(w.px - this.R[0] * e, w.pz - this.R[2] * e)) / (2 * e); if (abs(w.tilt) > .25) w.tilt = 0; w.thump = 0;
@@ -159,8 +160,8 @@ const Physics = (() => {
         q.k = (q.k - slideX * dt / S.relax[0]) / (1 + roll * dt / S.relax[0]); q.a = (q.a - vs * dt / S.relax[1]) / (1 + roll * dt / S.relax[1]);
         let Fl = 0, Fs = 0;
         if (N > 0) {
-          const a = q.k / S.peak[0], b = q.a / S.peak[1], rho = hypot(a, b), mu = this.grip * surf.grip * (1.03 - .055 * N / 3300), g = rho > 1e-6 ? bite(rho) / rho : 2.145; Fl = S.grip[0] * mu * N * g * a; Fs = S.grip[1] * mu * N * g * b;
-          const slow = clamp(1 - abs(vl) / 3, 0, 1); if (slow) { Fl -= 1500 * slow * slideX; Fs -= 2600 * slow * vs; const lim = S.grip[0] * mu * N, l = hypot(Fl, Fs); if (l > lim) { Fl *= lim / l; Fs *= lim / l; } } // to'xtash oldidan tebranishni so'ndiradi
+          const a = q.k / S.peak[0], b = q.a / S.peak[1], rho = hypot(a, b), mu = this.grip * surf.grip * max(.25, 1.03 - .055 * N / 3300), g = rho > 1e-6 ? bite(rho) / rho : 2.145; Fl = S.grip[0] * mu * N * g * a; Fs = S.grip[1] * mu * N * g * b;
+          const slow = clamp(1 - abs(vl) / 3, 0, 1); if (slow) { Fl -= 1500 * slow * slideX; Fs -= 2600 * slow * vs; const lim = S.grip[0] * mu * N, l = hypot(Fl, Fs); if (l > lim && l > 0) { Fl *= lim / l; Fs *= lim / l; } } // to'xtash oldidan tebranishni so'ndiradi
           ground++;
         } else { q.k *= .98; q.a *= .98; }
         q.fx = Fl; q.fy = Fs; q.slide = N > 200 ? slide : 0; q.slip = N > 200 ? (q.spin * r - vl) / max(abs(vl), 2.2) : 0; q.px = X - nx * r; q.py = Y - ny * r; q.pz = Z - nz * r;

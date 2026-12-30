@@ -391,3 +391,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; color: var(--soft) }
 @media (orientation: portrait) { #full { background-image: linear-gradient(rgb(10 15 30 / .72), rgb(10 15 30 / .88)), url(img/yuklash-tik.webp) } }
 #full .f-box { width: min(420px, 100%); text-align: center } #full h1 { margin: 0 0 6px; font-size: 32px; font-weight: 800 } #full p { margin: 0 0 16px; font-size: 17px; line-height: 1.4 } #full ol { margin: 0; padding-left: 24px; text-align: left; font-size: 16px; line-height: 1.7 }
 #full button, #full .f-go { display: block; width: 100%; min-height: 58px; padding: 16px; border: 0; border-radius: 16px; font: 800 19px/1.3 inherit; font-family: inherit; font-size: 19px; font-weight: 800; text-align: center; text-decoration: none; color: #17130a; background: var(--taxi) }
+
+#phone .tabs2.uys button { font-size: 13px; padding: 0 2px; white-space: nowrap } #ph-view .uym { background: #E9EDE2; cursor: pointer } #ph-view .uym line { stroke: #AEB6C4 } #ph-view .uym .p { fill: #A9CF9B } #ph-view .uym .w { fill: #7FB6DA } #ph-view .uym circle { stroke: #fff; stroke-width: 2.5 } #ph-view .uym .men { fill: #E0312B; stroke-width: 4 } #ph-view .uym .sel { fill: none; stroke: #131A2B; stroke-width: 5 }
+#ph-view .yol { stroke: #6C7A92; stroke-width: 2; stroke-dasharray: 5 6 } #ph-view .yol.on { stroke: #E0312B; stroke-width: 4; stroke-dasharray: none }
+@media (orientation: landscape) and (max-height: 335px) { #hud #b-turbo { top: calc(var(--t) + 2px); right: calc(var(--r) + 190px) } }
