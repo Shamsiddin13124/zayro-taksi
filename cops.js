@@ -14,16 +14,16 @@
   const near = (p, x, z, d) => hypot(p.x - x, p.z - z) < d;
   const cars = Extra.cars, scene = Extra.scene, step = Extra.step;
   Extra.cars = (list) => {
-    const out = cars(list); if (Extra.road || !window.Game) return out; const x = Game.car.p[0], z = Game.car.p[2];
+    const out = cars(list); if (Life.bare || Extra.road || !window.Game) return out; const x = Game.car.p[0], z = Game.car.p[2];
     return out.concat(posts.filter((p) => near(p, x, z, 220)).map((p) => ({ id: 2, kind: 0, x: p.cx, z: p.cz, m: T3.heading(p.cx, City.ground(p.cx, p.cz), p.cz, p.yaw), col: [1, 1, 1], spin: 0, steer: 0, brake: 0, turn: 0, lit: 0 })));
   };
   Extra.scene = (car, T) => {
-    const out = scene(car, T); if (Extra.road) return out;
+    const out = scene(car, T); if (Life.bare || Extra.road) return out;
     for (const p of posts) if (near(p, car.p[0], car.p[2], 130)) { const y = City.ground(p.cx, p.cz); out.push({ s: 'siren', m: T3.heading(p.cx, y + 1.55, p.cz, p.yaw), glow: [p.cx, y + 1.7, p.cz], col: floor(T * 4) % 2 ? [1, .05, .05] : [.05, .2, 1] }); }
     return out;
   };
   Extra.step = (car, dt) => {
-    const out = step(car, dt); if (Extra.road) return out;
+    const out = step(car, dt); if (Life.bare || Extra.road) return out;
     const x = car.p[0], z = car.p[2], kmh = hypot(car.v[0], car.v[2]) * 3.6;
     for (const p of posts) {
       p.wait -= dt; const close = near(p, x, z, 45); p.man.wave = close && kmh > 45; p.man.look = close ? Math.atan2(z - p.z, x - p.x) : p.face; p.man.gone = false;
@@ -35,7 +35,7 @@
   // --- yozuv: inspektor va patrul ustida "Bodring" ---
   const tags = [0, 1, 2, 3].map(() => { const e = document.createElement('b'); e.className = 'bodring'; e.textContent = 'Bodring'; e.hidden = true; document.body.appendChild(e); return e; });
   const label = () => {
-    requestAnimationFrame(label); const on = window.Game && Game.phase === 'play' && !Extra.road && !Walk.room && $('menu').hidden; let n = 0;
+    requestAnimationFrame(label); const on = window.Game && Game.phase === 'play' && !Life.bare && !Extra.road && !Walk.room && $('menu').hidden; let n = 0;
     if (on) {
       const c = Game.cam, V = T3.mul(T3.lens(c.fov, innerWidth / innerHeight, .3, 2600), T3.lookAt(c.eye, c.to, c.up)), list = posts.map((p) => [p.x, City.ground(p.x, p.z) + 2.2, p.z]);
       if (Extra.cop) list.push([Extra.cop.x, City.ground(Extra.cop.x, Extra.cop.z) + 2.1, Extra.cop.z]);
