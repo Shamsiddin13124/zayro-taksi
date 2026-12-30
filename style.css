@@ -417,3 +417,4 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; color: var(--soft) }
 @media (orientation: landscape) { #modes #go-birga, #modes #go-global, #modes #go-free { grid-column: span 2 } }
 #ovoz-set { scroll-margin-top: 14px } #h-ovoz { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 10px; border-radius: 22px; background: rgb(11 16 34 / .74); border: 1px solid var(--line); color: #fff; font-size: 15px } #h-ovoz svg { width: 22px; height: 22px } @media (max-width: 720px) { #h-ovoz b { display: none } #h-ovoz { padding: 0 10px } }
 #modes #go-global img { object-position: 50% 35% }
+@media (orientation: landscape) and (max-height: 335px) { #ovoz { top: var(--t) } body:has(#ride:not([hidden])) #ovoz { top: calc(var(--t) + 78px) } }
