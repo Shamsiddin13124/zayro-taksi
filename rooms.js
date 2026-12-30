@@ -21,8 +21,8 @@ const Rooms = (() => {
 
   P('qorongi', () => { const c = [.006, .008, .018]; B(0, -.4, 0, 90, .2, 90, c, 94); for (const s of [-1, 1]) { B(s * 45, 10, 0, .2, 30, 90, c, 94); B(0, 10, s * 45, 90, 30, .2, c, 94); } B(0, 24, 0, 90, .2, 90, c, 94); }); P('derazaOsmon', () => { const [a, b, c, d] = Screens.rect('manzara'); face([[0, -.85, 1.25], [0, -.85, -1.25], [0, .85, -1.25], [0, .85, 1.25]], [1, 0, 0], 82, [[a, d, 1], [c, d, 1], [c, b, 1], [a, b, 1]]); });
   // --- uy (uch xil kattalik) ---
-  const HOUSE = [[8.6, 6.8, 2.7, WL, [.74, .69, .60], [.16, .30, .36]], [11, 8, 2.9, [.42, .25, .13], [.66, .72, .70], [.50, .30, .12]], [13.5, 9.4, 3.3, [.28, .27, .26], [.70, .70, .72], [.10, .13, .22]]];
-  HOUSE.forEach(([w, d, h, f, c, dr], i) => shell('uy' + i, w, d, h, f, c, { win: true, door: w / 2 - 1.3, drape: dr, lamps: 2 + i }));
+  const HOUSE = Hovli.LIST.map((o) => o.size);
+  Hovli.LIST.forEach((o, i) => shell('uy' + i, ...o.size, o.pol, o.ich, { win: true, door: o.size[0] / 2 - 1.3, drape: o.parda, lamps: o.size[0] > 11.5 ? 4 : o.size[0] > 9 ? 3 : 2 }));
   // --- jihozlar: har biri haqiqiy buyumga o'xshatib, bir necha materialdan yasalgan ---
   // plate: burchaklari va qirralari yumaloqlangan taxta. at(): joylash va qiyalatish
   const at = (x, y, z, ax = 0, ay = 0) => ([a, b, c]) => { const b1 = b * cos(ax) - c * sin(ax), c1 = b * sin(ax) + c * cos(ax); return [x + a * cos(ay) + c1 * sin(ay), y + b1, z - a * sin(ay) + c1 * cos(ay)]; }, UP = -PI / 2;
@@ -98,6 +98,9 @@ const Rooms = (() => {
   P('pcBlok', () => { B(-.13, -.175, 0, .15, .085, .16, DK); rod([-.13, -.175, .08], [-.13, -.175, .083], .03, .03, 0, GR, 14); });
   P('pcKabel', () => { const c = [RD, YL, [.7, .7, .7]]; many(6, (i) => { const x = -.10 + i * .008; rod([x, -.14, .03], [.09, -.10 + i * .008, .0], .003, .003, 0, c[i % 3], 5); rod([.09, -.10 + i * .008, .0], [.085, .09 + i * .008, -.06], .003, .003, 0, c[i % 3], 5); rod([.085, .09 + i * .008, -.06], [.066, .09 + i * .008, -.085], .003, .003, 0, c[i % 3], 5); }); });
   P('pcOyna', () => { for (const s of [-1, 1]) { B(s * (L / 2 - .006), 0, W / 2, .012, H, .006, BK); B(0, s * (H / 2 - .006), W / 2, L, .012, .006, BK); } });
+
+  // ovqat stoli va stullar
+  P('ovqatStol', () => { slab([0, .74, 0], [.52, .025, .92], .02, 0, WD, 20); for (const s of [-1, 1]) for (const t of [-1, 1]) rod([s * .42, .72, t * .8], [s * .46, 0, t * .84], .035, .022, 0, WD, 10); B(0, .768, 0, .36, .004, 1.7, CR, 83); T3.spin([[.05, .77], [.10, .80], [.17, .86], [.165, .87], [.09, .81], [.02, .79]], 85, WH, 20, [0, 0, 0]); many(5, (i) => blob([.07 * cos(i * 1.26), .87, .07 * sin(i * 1.26)], [.045, .045, .045], 2, 88, [RD, YL, GN, RD, YL][i], 10)); for (const s of [-1, 1]) for (const t of [-.5, .5]) { rod([s * .28, .77, t], [s * .28, .782, t], .11, .13, 85, WH, 18); slab([s * .72, .46, t], [.21, .035, .21], .03, 83, [.30, .31, .33], 14); slab([s * .93, .78, t], [.025, .24, .20], .02, 83, [.30, .31, .33], 14); for (const a of [-1, 1]) for (const b of [-1, 1]) rod([s * .72 + a * .17, .44, t + b * .17], [s * .72 + a * .20, 0, t + b * .20], .018, .012, 0, WD, 8); } });
 
   inn = false;
   // --- ko'chadagi eshiklar ---

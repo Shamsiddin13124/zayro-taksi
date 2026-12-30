@@ -31,7 +31,7 @@ const Home = (() => {
   const gate = () => { setTab('in'); $('g-login').value = $('g-pass').value = $('g-again').value = ''; $('gate').hidden = false; $('start').hidden = true; form(null);
     const names = Auth.names().slice(0, 3); $('g-known').replaceChildren(...names.map((n) => { const b = document.createElement('button'), i = document.createElement('i'), t = document.createElement('span'); b.type = 'button'; i.textContent = n[0].toUpperCase(); t.textContent = n; b.append(i, t); b.addEventListener('click', () => { form('in'); $('g-login').value = n; $('g-pass').focus(); }); return b; })); $('g-known').hidden = !names.length; };
   const enter = () => { // akkaunt ma'lumotlari yuklanadi
-    Job.load(); Extra.load(); Game.loadOpt(); if (!Extra.owns(Game.opt.car)) Game.opt.car = 'byd'; Game.apply(); Game.pick(); $('gate').hidden = true; $('start').hidden = false; thumbs = ''; show('home');
+    Job.load(); Extra.load(); Game.loadOpt(); if (!Extra.owns(Game.opt.car)) Game.opt.car = 'byd'; Game.apply(); Game.pick(); $('gate').hidden = true; $('start').hidden = false; thumbs = ''; show('home'); if (Extra.shop.back) { toast('Eski uylar yangilandi: ' + Hud.sum(Extra.shop.back) + " so'm qaytarildi"); Extra.shop.back = 0; Extra.keep(); }
   };
   $('g-enter').addEventListener('click', () => { form('in'); $('g-login').focus(); }); $('g-new').addEventListener('click', () => { form('new'); $('g-login').focus(); }); $('g-back').addEventListener('click', () => { document.activeElement.blur(); form(null); });
   $('g-tab-in').addEventListener('click', () => setTab('in')); $('g-tab-new').addEventListener('click', () => setTab('new'));
@@ -50,7 +50,7 @@ const Home = (() => {
   $('h-weather').addEventListener('click', () => { Game.opt.rain = { off: 'on', on: 'auto', auto: 'off' }[Game.opt.rain]; Game.apply(); Game.keep(); refresh(); });
   $('c-tune').addEventListener('click', () => { show('shop'); $('tuning').hidden = !Extra.owns(Game.opt.car); }); $('c-garage').addEventListener('click', () => show('shop')); $('c-drive').addEventListener('click', () => { if (!ready) return; if (!Extra.owns(Game.opt.car)) show('shop'); else show('modes'); });
   $('s-back').addEventListener('click', () => { if (!Extra.owns(Game.opt.car)) { Game.opt.car = 'byd'; Game.pick(); } show('home'); }); $('s-drive').addEventListener('click', () => show('modes')); $('md-close').addEventListener('click', () => show('home')); $('s-doors').addEventListener('click', () => doors($('s-doors').getAttribute('aria-pressed') !== 'true'));
-  for (const id of ['go-work', 'go-free', 'go-road', 'go-race']) $(id).addEventListener('click', () => doors(false), true);
+  for (const id of ['go-work', 'go-free', 'go-road', 'go-race']) $(id).addEventListener('click', () => { doors(false); if (Input.coarse() && !document.fullscreenElement && document.documentElement.requestFullscreen) try { const p = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (p) p.catch(() => {}); } catch (e) { /* ruxsat yo'q */ } }, true); // telefonda brauzer satri ekranni egallamasin
   const settings = (on) => { $('menu').hidden = !on; $('menu').classList.toggle('set', on); $('m-title').textContent = on ? 'Sozlamalar' : 'Tanaffus'; if (!on) refresh(); };
   $('h-set').addEventListener('click', () => settings(true)); $('m-close').addEventListener('click', () => settings(false));
   // --- akkaunt oynasi ---
@@ -68,6 +68,6 @@ window.Home = Home;
 // Avto-yangilanish (faqat internetdagi nusxada): yangi versiya fonda yuklanadi, o'yin o'ynalmayotgan paytda sahifa yangilanadi.
 if (location.protocol === 'https:' && 'serviceWorker' in navigator && !window.claude) {
   const had = !!navigator.serviceWorker.controller; let waiting = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || waiting) return; waiting = true; const t = setInterval(() => { if (window.Game && Game.phase === 'ready' && document.activeElement.tagName !== 'INPUT') { clearInterval(t); location.reload(); } }, 1000); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || waiting) return; waiting = true; if (window.Game && Game.phase === 'play') Hud.note("Yangi versiya tayyor: garajga chiqsangiz, o'zi yangilanadi", false, 6); const t = setInterval(() => { if (window.Game && Game.phase === 'ready' && document.activeElement.tagName !== 'INPUT') { clearInterval(t); location.reload(); } }, 1000); });
   navigator.serviceWorker.register('sw.js').then((r) => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {});
 }

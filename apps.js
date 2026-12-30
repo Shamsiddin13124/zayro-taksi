@@ -11,22 +11,18 @@ const Apps = (() => {
   let view = null, now = 'home'; const again = () => { Extra.keep(); Phone.batt(); if (Phone.open && now !== 'home') open(now, view); };
 
   // --- uylar: sotib olinadi; asosiy uyda mashina tekin to'ldiriladi va tuzatiladi, qolganlari ijara beradi ---
-  const RENT = .005, LIST = [
-    ['sergeli', 'Sergelida 1 xonali kvartira', 'Sergeli uylari', 150000, 0, '#c9b79a'], ['chilonzor', 'Chilonzorda 2 xonali kvartira', 'Chilonzor mahallasi', 280000, 0, '#d9c9b4'],
-    ['yunusobod', 'Yunusobodda 3 xonali kvartira', 'Yunusobod mahallasi', 420000, 0, '#b9c8d4'], ['olmazor', 'Olmazorda hovli', 'Olmazor mahallasi', 650000, 1, '#e4cfa4'],
-    ['chorsu', 'Eski shaharda milliy hovli', 'Chorsu sharqi', 850000, 1, '#d8b47c'], ['anhor', "Anhor bo'yida uy", 'Anhor sohili', 1200000, 1, '#e9e2d2'],
-    ['temur', 'Amir Temur xiyobonida kvartira', 'Amir Temur xiyoboni', 1800000, 0, '#e6dcc6'], ['itpark', 'IT Park yonida taunxaus', 'IT Park', 2500000, 1, '#a9b4bf'],
-    ['city', 'Tashkent City penthausi', 'Tashkent City', 4000000, 2, '#7fa6c9'], ['bog', "Milliy bog' yonida villa", "Milliy bog'", 6000000, 1, '#f3efe6']
-  ], homes = LIST.map(([id, name, at, price, kind, col]) => { const p = City.places.find((q) => q.name === at), s = p.s, u = (s.axis === 'x' ? p.x : p.z), v = u + 16 < s.to - 12 ? u + 16 : u - 16, q = s.axis === 'x' ? { x: v, z: p.z } : { x: p.x, z: v }; return { id, name, at, price, kind, col, x: q.x, z: q.z, kx: q.x, kz: q.z }; });
+  const RENT = .005, homes = City.plots.map((q, i) => { const [px, pz] = q.w(...Hovli.PARK); return { id: q.o.id, i, name: q.o.name, price: q.o.price, kind: 1, col: '#e4cfa4', plot: q, ...q.road, px, pz }; });
+  let shown = null; const pics = (h) => ['zal', 'oshxona', 'yotoq', 'hovli'].map((n) => 'img/uy' + h.i + '-' + n + '.webp'), NAMES = ['Zal', 'Oshxona', 'Yotoqxona', 'Hovli'];
   const owns = (id) => S().homes.includes(id), main = () => homes.find((h) => h.id === S().home), rented = () => homes.filter((h) => owns(h.id) && h.id !== S().home);
   const rent = () => rented().reduce((a, h) => a + h.price, 0) * RENT * max(0, Job.save.rides - S().rentAt), collect = () => { const n = rent(); S().rentAt = Job.save.rides; if (n) earn(n); return n; };
-  const house = (h) => svg('0 0 74 62', '<rect width="74" height="62" fill="#A9D3EE"/><rect y="48" width="74" height="14" fill="#7DAA5B"/>' + (h.kind === 1 ? `<path d="M10 30h54v20H10z" fill="${h.col}"/><path d="M5 31 37 13l32 18z" fill="#A8492F"/><path d="M32 37h10v13H32z" fill="#5B3A22"/><path d="M16 36h10v7H16zM48 36h10v7H48z" fill="#2F4A66"/>` : `<rect x="${h.kind ? 24 : 14}" y="${h.kind ? 3 : 10}" width="${h.kind ? 26 : 46}" height="${h.kind ? 47 : 40}" fill="${h.col}"/>` + [0, 1, 2, 3].map((i) => [0, 1, 2].map((j) => `<rect x="${(h.kind ? 27 : 19) + j * (h.kind ? 7.5 : 14)}" y="${(h.kind ? 7 : 14) + i * (h.kind ? 10 : 9)}" width="${h.kind ? 5.5 : 8}" height="5" fill="#2F4A66"/>`).join('')).join('')), 'pic');
+  const photo = (h, k, cls) => { const i = document.createElement('img'); i.src = pics(h)[k]; i.alt = h.name + ': ' + NAMES[k].toLowerCase(); i.className = cls; i.loading = 'lazy'; i.decoding = 'async'; return i; };
   const buy = (h) => { if (owns(h.id)) return; collect(); if (!spend(h.price)) return; S().homes.push(h.id); if (!S().home) S().home = h.id; Hud.note('Tabriklaymiz! ' + h.name + ' sizniki', false, 3.5); again(); };
   const pageHomes = (v) => {
     const n = rent(); if (rented().length) v.append(row('Ijara daromadi: ' + som(n), 'Har safardan keyin ' + som(rented().reduce((a, h) => a + h.price, 0) * RENT), [btn('Olish', () => { collect(); again(); }, true, n < 1)]));
-    v.append(el('p', 'tip', "Asosiy uyingizga borsangiz, mashina tekin to'ldiriladi va tuzatiladi. Boshqa uylaringiz ijara puli beradi."));
-    for (const h of [...homes].sort((a, b) => owns(b.id) - owns(a.id) || a.price - b.price)) { const mine = owns(h.id), first = h.id === S().home;
-      v.append(row(h.name, mine ? (first ? 'Asosiy uyingiz' : 'Ijarada') : som(h.price), mine ? [btn('Borish', () => Phone.set(h, h.name), true), ...(first ? [] : [btn('Asosiy qilish', () => { collect(); S().home = h.id; again(); })])] : [btn('Sotib olish', () => buy(h), true), btn("Ko'rish", () => Phone.set(h, h.name))], house(h))); }
+    v.append(el('p', 'tip', "Rasmga bosib, uy ichini ko'ring. Mashinani hovlingizga qo'ysangiz, tekin to'ldiriladi va tuzatiladi. Boshqa uylaringiz ijara puli beradi."));
+    for (const h of [...homes].sort((a, b) => owns(b.id) - owns(a.id) || a.price - b.price)) { const mine = owns(h.id), first = h.id === S().home, k = shown && shown.id === h.id ? shown.k : 0, big = photo(h, k, 'uyr'), sz = h.plot.o.size, card = el('article', 'uyk');
+      const small = NAMES.map((n, j) => { const b = el('button', '', photo(h, j, ''), el('span', '', n)); b.type = 'button'; b.setAttribute('aria-pressed', String(j === k)); b.addEventListener('click', () => { shown = { id: h.id, k: j }; big.src = pics(h)[j]; big.alt = h.name + ': ' + n.toLowerCase(); for (const q of small) q.setAttribute('aria-pressed', String(q === b)); }); return b; });
+      card.append(big, el('div', 'uyq', ...small), el('div', 'uyt', el('div', '', el('b', '', h.name), el('small', '', 'Uy ' + round(sz[0] * sz[1]) + ' m², hovli ' + (h.plot.o.pool ? '570 m², hovuz bor' : '570 m²'))), el('strong', '', mine ? (first ? 'Asosiy uyingiz' : 'Ijarada') : som(h.price))), el('div', 'uyb', ...(mine ? [btn('Borish', () => Phone.set(h, h.name), true), ...(first ? [] : [btn('Asosiy qilish', () => { collect(); S().home = h.id; again(); })])] : [btn('Sotib olish', () => buy(h), true), btn("Borib ko'rish", () => Phone.set(h, h.name))]))); v.append(card); }
   };
 
   // --- O'zbekiston: soddalashtirilgan chegara, shaharlar haqiqiy koordinatada. Safar trassada, 1 km = 10 m ---
@@ -93,9 +89,9 @@ const Apps = (() => {
   // --- o'yin qadami: uyga kelish va safar ---
   let atHome = false; const step0 = Extra.step, marks0 = Extra.marks, road0 = Extra.goRoad, scene0 = Extra.scene;
   Extra.goRoad = (...a) => { trip = null; return road0(...a); };
-  Extra.step = (car, dt) => { const r = step0(car, dt); trek(car, dt); const h = main(); if (h && !Extra.road && !Drift.on) { const d = hypot(h.x - car.p[0], h.z - car.p[2]); if (d > 14) atHome = false; else if (!atHome && d < 6 && hypot(car.v[0], car.v[2]) < 1) { atHome = true; Extra.fill(1); Game.mend(); Extra.keep(); Hud.note("Uyga keldingiz: mashina to'ldirildi va tuzatildi", false, 3.5); Sound.play('done'); } } return r; };
-  Extra.marks = (list, car) => { marks0(list, car); if (!Extra.road) for (const h of homes) if (owns(h.id)) list.push({ x: h.x, z: h.z, y: City.ground(h.x, h.z), r: 2.6, h: 1.5, col: [.55, .25, 1], a: h.id === S().home ? .85 : .4 }); };
+  Extra.step = (car, dt) => { const r = step0(car, dt); trek(car, dt); const h = main(); if (h && !Extra.road && !Drift.on) { const d = hypot(h.px - car.p[0], h.pz - car.p[2]); if (d > 14) atHome = false; else if (!atHome && d < 5.5 && hypot(car.v[0], car.v[2]) < 1) { atHome = true; Extra.fill(1); Game.mend(); Extra.keep(); Hud.note("Uyga keldingiz: mashina to'ldirildi va tuzatildi", false, 3.5); Sound.play('done'); } } return r; };
+  Extra.marks = (list, car) => { marks0(list, car); if (!Extra.road) for (const h of homes) if (owns(h.id)) list.push({ x: h.px, z: h.pz, y: City.ground(h.px, h.pz) + .05, r: 2.4, h: 1.5, col: [.55, .25, 1], a: h.id === S().home ? .85 : .4 }); };
   Extra.scene = (car, T) => { const L = scene0(car, T); if (trip && Extra.road && trip.left > -60 && trip.left < 700) L.push({ s: 'gate', m: T3.place(car.p[0] + trip.left, 0, Extra.HZ) }); return L; };
-  return { homes, owns, open, title, buy, leave, CITY, rent, get trip() { return trip; } };
+  return { homes, owns, pics, open, title, buy, leave, CITY, rent, get trip() { return trip; } };
 })();
 window.Apps = Apps;
