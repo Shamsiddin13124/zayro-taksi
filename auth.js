@@ -25,8 +25,8 @@ const Auth = (() => {
     if (first) try { for (const k of DATA) { const v = localStorage.getItem(k); if (v !== null) { localStorage.setItem(k + ':' + n, v); localStorage.removeItem(k); } } } catch (e) { /* eski yutuqlar birinchi akkauntga o'tadi */ }
     keep(); return null;
   };
-  const login = (name, pass) => { const n = clean(name), u = n === ADMIN.name ? ADMIN : has(n) ? db.users[n] : null; if (!u || hash(pass, u.salt) !== u.hash) return "Login yoki parol noto'g'ri"; db.current = n; keep(); return null; };
+  const login = (name, pass) => { const n = clean(name), u = n === ADMIN.name ? ADMIN : has(n) ? db.users[n] : null; if (!u || hash(pass, u.salt) !== u.hash) return "Login yoki parol noto'g'ri"; db.current = n; if (u !== ADMIN) u.seen = Date.now(); keep(); return null; };
   const logout = () => { db.current = null; keep(); };
   const remove = () => { const n = db.current; if (!n || n === ADMIN.name) return; delete db.users[n]; try { for (const k of DATA) localStorage.removeItem(k + ':' + n); } catch (e) { /* xotira yopiq */ } logout(); };
-  return { register, login, logout, remove, sha256, key: (base) => (db.current ? base + ':' + db.current : base), get user() { return db.current; }, get admin() { return db.current === ADMIN.name; } };
+  return { names: () => Object.keys(db.users).sort((x, y) => (db.users[y].seen || db.users[y].made || 0) - (db.users[x].seen || db.users[x].made || 0)), register, login, logout, remove, sha256, key: (base) => (db.current ? base + ':' + db.current : base), get user() { return db.current; }, get admin() { return db.current === ADMIN.name; } };
 })();

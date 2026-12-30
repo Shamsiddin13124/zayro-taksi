@@ -14,10 +14,10 @@ const Home = (() => {
     if (!Auth.user) return; const shop = Extra.shop, l = level();
     if (l > shop.level) { let sum = 0; for (let i = shop.level + 1; i <= l; i++) sum += reward(i); shop.level = l; Job.save.money += sum; Job.keep(); Extra.keep(); toast(l + "-daraja! Sovg'a: " + Hud.sum(sum) + " so'm"); }
     $('h-money').textContent = Hud.sum(Job.save.money); $('h-stars').textContent = Job.save.rides ? (Job.save.stars / Job.save.rides).toFixed(1).replace('.', ',') : '—'; $('h-name').textContent = Auth.user;
-    $('h-level').textContent = l; $('h-next').textContent = Hud.sum(reward(l + 1)); $('h-xp').textContent = (Job.save.rides % PER_LEVEL) + '/' + PER_LEVEL + ' safar'; $('h-xp-fill').style.width = (Job.save.rides % PER_LEVEL) / PER_LEVEL * 100 + '%';
-    const got = shop.gift === today(); $('h-gift').classList.toggle('got', got); $('h-gift-state').textContent = got ? 'ertaga yana keling' : 'olish uchun bosing';
-    $('h-weather-name').textContent = { off: 'QUYOSHLI', on: "YOMG'IR", auto: "O'ZGARUVCHAN" }[Game.opt.rain];
-    $('h-count').textContent = 'MASHINALAR: ' + shop.owned.length + '/' + Cars.list.length; const car = Cars.get(Game.opt.car); $('h-car').textContent = car.name; Extra.wallet(); pictures();
+    $('h-level').textContent = l; $('h-next').textContent = Hud.sum(reward(l + 1)); $('h-xp').textContent = (Job.save.rides % PER_LEVEL) + '/' + PER_LEVEL + ' safar'; $('h-ring').style.setProperty('--k', (Job.save.rides % PER_LEVEL) / PER_LEVEL); $('h-xp-fill').style.width = (Job.save.rides % PER_LEVEL) / PER_LEVEL * 100 + '%';
+    const got = shop.gift === today(); $('h-gift').classList.toggle('got', got); $('h-gift-state').textContent = got ? 'ertaga yana keling' : 'bosib oling';
+    $('h-weather-name').textContent = { off: 'Quyoshli', on: "Yomg'ir", auto: "O'zgaruvchan" }[Game.opt.rain];
+    $('h-count').textContent = shop.owned.length + ' / ' + Cars.list.length + ' mashina'; const car = Cars.get(Game.opt.car); $('h-car').textContent = car.name; Extra.wallet(); pictures();
   };
   const pictures = () => { // kartalardagi rasmlar o'yinning o'zida chiziladi
     const key = Game.opt.car + Game.opt.paint + innerWidth + 'x' + innerHeight; if (!ready || thumbs === key) return; thumbs = key; const [tune, garage, drive] = [...document.querySelectorAll('#h-cards canvas')];
@@ -27,17 +27,19 @@ const Home = (() => {
   };
   // --- kirish ---
   const setTab = (t) => { tab = t; $('g-tab-in').setAttribute('aria-selected', String(t === 'in')); $('g-tab-new').setAttribute('aria-selected', String(t === 'new')); $('g-again-row').hidden = t !== 'new'; $('g-submit').textContent = t === 'in' ? 'Kirish' : 'Akkaunt ochish'; $('g-pass').autocomplete = t === 'in' ? 'current-password' : 'new-password'; $('g-error').textContent = ''; };
-  const gate = () => { setTab('in'); $('g-login').value = $('g-pass').value = $('g-again').value = ''; $('gate').hidden = false; $('start').hidden = true; $('g-form').hidden = true; $('g-enter').hidden = false; };
+  const form = (t) => { $('g-form').hidden = !t; $('g-start').hidden = !!t; $('gate').classList.toggle('open', !!t); if (t) setTab(t); };
+  const gate = () => { setTab('in'); $('g-login').value = $('g-pass').value = $('g-again').value = ''; $('gate').hidden = false; $('start').hidden = true; form(null);
+    const names = Auth.names().slice(0, 3); $('g-known').replaceChildren(...names.map((n) => { const b = document.createElement('button'), i = document.createElement('i'), t = document.createElement('span'); b.type = 'button'; i.textContent = n[0].toUpperCase(); t.textContent = n; b.append(i, t); b.addEventListener('click', () => { form('in'); $('g-login').value = n; $('g-pass').focus(); }); return b; })); $('g-known').hidden = !names.length; };
   const enter = () => { // akkaunt ma'lumotlari yuklanadi
     Job.load(); Extra.load(); Game.loadOpt(); if (!Extra.owns(Game.opt.car)) Game.opt.car = 'byd'; Game.apply(); Game.pick(); $('gate').hidden = true; $('start').hidden = false; thumbs = ''; show('home');
   };
-  $('g-enter').addEventListener('click', () => { $('g-enter').hidden = true; $('g-form').hidden = false; setTab(tab); $('g-login').focus(); });
+  $('g-enter').addEventListener('click', () => { form('in'); $('g-login').focus(); }); $('g-new').addEventListener('click', () => { form('new'); $('g-login').focus(); }); $('g-back').addEventListener('click', () => { document.activeElement.blur(); form(null); });
   $('g-tab-in').addEventListener('click', () => setTab('in')); $('g-tab-new').addEventListener('click', () => setTab('new'));
   const submit = () => { if ($('g-submit').disabled) return; const name = $('g-login').value, pass = $('g-pass').value; $('g-submit').disabled = true; $('g-error').textContent = 'Tekshirilmoqda…';
     setTimeout(() => { const err = tab === 'in' ? Auth.login(name, pass) : Auth.register(name, pass, $('g-again').value); $('g-submit').disabled = false; $('g-error').textContent = err || ''; if (err) return; $('g-pass').value = $('g-again').value = ''; document.activeElement.blur(); Sound.play('yes'); enter(); }, 30); };
   // sahifa ichiga joylanganda forma yuborish taqiqlanishi mumkin, shuning uchun tugma va Enter alohida ushlanadi
   $('g-submit').addEventListener('click', submit); $('g-form').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); submit(); } }); $('g-form').addEventListener('submit', (e) => e.preventDefault());
-  $('g-eye').addEventListener('click', () => { const on = $('g-pass').type === 'password'; $('g-pass').type = $('g-again').type = on ? 'text' : 'password'; $('g-eye').setAttribute('aria-pressed', String(on)); $('g-eye').textContent = on ? 'Parolni yashirish' : "Parolni ko'rsatish"; });
+  $('g-eye').addEventListener('click', () => { const on = $('g-pass').type === 'password'; $('g-pass').type = $('g-again').type = on ? 'text' : 'password'; $('g-eye').setAttribute('aria-pressed', String(on)); $('g-eye').setAttribute('aria-label', on ? 'Parolni yashirish' : "Parolni ko'rsatish"); });
   // --- yuklanish oynasi: foiz va maslahatlar ---
   const TIPS = ['Tez yursangiz zaryad tezroq tugaydi.', "Zaryadkada 1% narxi 1 000 so'm.", 'Bodring turgan joyda 70 km/soatdan oshirmang.', 'Silliq haydasangiz, choychaqa ko\'payadi.', "Har kuni kirib, 20 000 so'm sovg'a oling.", 'Yomg\'irda tormoz yo\'li uzayadi.'];
   let tip = Math.floor(Math.random() * TIPS.length), ticks = 0;
