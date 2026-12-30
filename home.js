@@ -21,9 +21,9 @@ const Home = (() => {
   };
   const pictures = () => { // kartalardagi rasmlar o'yinning o'zida chiziladi
     const key = Game.opt.car + Game.opt.paint + innerWidth + 'x' + innerHeight; if (!ready || thumbs === key) return; thumbs = key; const [tune, garage, drive] = [...document.querySelectorAll('#h-cards canvas')];
-    Game.snap(tune, { car: Game.opt.car, eye: [-1.05, 6.0, 1.35], look: [0, .05, 0], fov: .56 });
-    Game.snap(garage, { car: 'malibu', eye: [-.55, 10.5, 2.9], look: [0, -.55, 0], fov: .56, others: [['cobalt', -1.1, -3.7, Game.SHOW.yaw, 5], ['u9', .9, 3.7, Game.SHOW.yaw, 3], ['gentra', -2.6, 7.2, Game.SHOW.yaw, 1], ['byd', 2.6, -7.3, Game.SHOW.yaw, 2]] });
-    Game.snap(drive, { car: Game.opt.car, place: [Game.HOME.x - 20, Game.HOME.z, Math.PI], eye: [2.55, 7.4, 1.8], look: [-1.2, -.15, 0], fov: .58 });
+    Game.snap(tune, { car: Game.opt.car, place: [383, -6.5, 0], day: .5, gloss: .9, eye: [2.45, 6.2, 1.0], look: [0, .1, 0], fov: .56 });
+    Game.snap(garage, { car: 'malibu', day: .52, gloss: .9, eye: [-.55, 10.5, 2.9], look: [0, -.55, 0], fov: .56, others: [['cobalt', -1.1, -3.7, Game.SHOW.yaw, 5], ['u9', .9, 3.7, Game.SHOW.yaw, 3], ['gentra', -2.6, 7.2, Game.SHOW.yaw, 1], ['byd', 2.6, -7.3, Game.SHOW.yaw, 2]] });
+    Game.snap(drive, { car: Game.opt.car, place: [383, -6.5, 0], day: .5, gloss: .9, eye: [-2.75, 7.6, 1.1], look: [0, .25, -.25], fov: .62 });
   };
   // --- kirish ---
   const setTab = (t) => { tab = t; $('g-tab-in').setAttribute('aria-selected', String(t === 'in')); $('g-tab-new').setAttribute('aria-selected', String(t === 'new')); $('g-again-row').hidden = t !== 'new'; $('g-submit').textContent = t === 'in' ? 'Kirish' : 'Akkaunt ochish'; $('g-pass').autocomplete = t === 'in' ? 'current-password' : 'new-password'; $('g-error').textContent = ''; };
