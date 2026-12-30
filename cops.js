@@ -34,7 +34,7 @@
   // --- yozuv: inspektor va patrul ustida "Bodring" ---
   const tags = [0, 1, 2, 3].map(() => { const e = document.createElement('b'); e.className = 'bodring'; e.textContent = 'Bodring'; e.hidden = true; document.body.appendChild(e); return e; });
   const label = () => {
-    requestAnimationFrame(label); const on = window.Game && Game.phase === 'play' && !Extra.road && $('menu').hidden; let n = 0;
+    requestAnimationFrame(label); const on = window.Game && Game.phase === 'play' && !Extra.road && !Walk.room && $('menu').hidden; let n = 0;
     if (on) {
       const c = Game.cam, V = T3.mul(T3.lens(c.fov, innerWidth / innerHeight, .3, 2600), T3.lookAt(c.eye, c.to, c.up)), list = posts.map((p) => [p.x, City.ground(p.x, p.z) + 2.2, p.z]);
       if (Extra.cop) list.push([Extra.cop.x, City.ground(Extra.cop.x, Extra.cop.z) + 2.1, Extra.cop.z]);
@@ -53,7 +53,7 @@
   box.innerHTML = '<h2></h2><button type="button" class="main" id="e-tow"></button><button type="button" id="e-later">Keyinroq</button>'; document.body.appendChild(box);
   let wait = 0, seenAt = 0;
   setInterval(() => {
-    if (!window.Game || Game.phase !== 'play' || Extra.road || Rescue.on) { box.hidden = true; return; }
+    if (!window.Game || Game.phase !== 'play' || Extra.road || Rescue.on || Walk.on) { box.hidden = true; return; }
     if (Extra.tank() > 0) { later = false; box.hidden = true; return; }
     const c = Game.car, ev = !!c.spec.ev; if (later || Extra.charging || Job.busy || hypot(c.v[0], c.v[2]) > 1) return; if (box.hidden) wait = 5; const now = performance.now(); if (!Phone.open && $('menu').hidden) wait -= Math.min(.6, (now - seenAt) / 1000); seenAt = now; if (wait <= 0) { box.hidden = true; Rescue.start(); return; }
     box.querySelector('h2').textContent = (ev ? 'Zaryad' : 'Benzin') + ' tugadi!';

@@ -8,7 +8,7 @@ const Render = (cv) => {
 
   // --- dasturlar: hammasi birdan kompilyatsiyaga beriladi, natija birinchi ishlatilganda so'raladi ---
   const program = (vs, fs) => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); } gl.linkProgram(p); return { p }; };
-  const UNIT = { uS: 0, uS2: 1, uT: 2, uSky: 3, uLeaf: 4, uBoard: 5, uMat: 6, uGlow: 7, uShade: 8, uEnv: 9, uD: 10, uD2: 11, uRel: 12 }; // uD, uD2: o'sha soya xaritalari, taqqoslashsiz (barglar uchun)
+  const UNIT = { uS: 0, uS2: 1, uT: 2, uSky: 3, uLeaf: 4, uBoard: 5, uMat: 6, uGlow: 7, uShade: 8, uEnv: 9, uD: 10, uD2: 11, uRel: 12, uScr: 13, uLive: 14 }; // uD, uD2: o'sha soya xaritalari, taqqoslashsiz (barglar uchun)
   const ready = (q) => {
     if (q.u) return q; if (!gl.getProgramParameter(q.p, gl.LINK_STATUS) && !gl.isContextLost()) throw Error((gl.getProgramInfoLog(q.p) || '') + gl.getAttachedShaders(q.p).map((s) => gl.getShaderInfoLog(s)).join('\n'));
     q.u = {}; gl.useProgram(q.p); for (let i = (gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS) || 0) - 1; i >= 0; i--) { const n = gl.getActiveUniform(q.p, i).name.replace('[0]', ''); q.u[n] = gl.getUniformLocation(q.p, n); if (n in UNIT) gl.uniform1i(q.u[n], UNIT[n]); } return q;
@@ -16,7 +16,7 @@ const Render = (cv) => {
   const send = (q, vals) => { for (const k in vals) { const l = q.u[k], v = vals[k], n = v.length; if (!l) continue; if (n === undefined) gl.uniform1f(l, v); else if (n === 16) gl.uniformMatrix4fv(l, false, v); else if (n === 9) gl.uniformMatrix3fv(l, false, v); else if (n > 16) gl.uniform4fv(l, v); else if (n === 12) gl.uniform4fv(l, v); else gl['uniform' + n + 'fv'](l, v); } };
   // har manzara dasturining ikki xili bor: to'liq va kunduzgi (chiroqlar hisobisiz, arzonroq)
   const pro = {}, twin = {}, make = (name, vs, fs, both) => { pro[name] = program(vs, fs); if (both) { const d = (s) => s.replace('#version 300 es\n', '#version 300 es\n#define DAYONLY\n'); twin[name] = { all: pro[name], day: program(d(vs), d(fs)) }; } };
-  make('bake', SH.QUAD, SH.BAKE); make('relief', SH.QUAD, SH.RELIEF); make('cast', SH.VS, SH.PLAIN); make('sift', SH.VS, SH.SIFT); make('folkCast', SH.VS_FOLK, SH.PLAIN); make('mini', SH.VS, SH.MINI); make('miniLand', SH.VS_LAND, SH.MINI_LAND); make('sky', SH.VS, SH.SKY); make('fx', SH.VS, SH.FX); make('glass', SH.VS_DENTS, SH.PANE);
+  make('bake', SH.QUAD, SH.BAKE); make('relief', SH.QUAD, SH.RELIEF); make('cast', SH.VS, SH.PLAIN); make('sift', SH.VS, SH.SIFT); make('folkCast', SH.VS_FOLK, SH.PLAIN); make('mini', SH.VS, SH.MINI); make('miniLand', SH.VS_LAND, SH.MINI_LAND); make('sky', SH.VS, SH.SKY); make('fx', SH.VS, SH.FX); make('glass', SH.VS_DENTS, SH.PANE); make('uy', SH.VS, SH.INDOOR);
   make('road', SH.VS_LAND, SH.ROAD, true); make('land', SH.VS_LAND, SH.BLOCK, true); make('wall', SH.VS, SH.WALL, true); make('shiny', SH.VS, SH.GLASS, true); make('town', SH.VS, SH.TOWN, true); make('rare', SH.VS, SH.RARE, true); make('leaf', SH.VS_LEAF, SH.LEAF, true); make('car', SH.VS_DENTS, SH.CAR, true); make('folk', SH.VS_FOLK, SH.FOLK, true);
   // --- buferlar ---
   const attr = (list, stride) => list.forEach(([n, type, norm, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, type, norm, stride, o); });
@@ -78,6 +78,8 @@ const Render = (cv) => {
     const rel = image(12, gl.TEXTURE_2D_ARRAY, gl.REPEAT); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, 512, 512, 3); const r = ready(pro.relief); gl.useProgram(r.p); for (let k = 0; k < 3; k++) { gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, rel, 0, k); gl.uniform1i(r.u.uLayer, k); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); for (const u of [gl.TEXTURE6, gl.TEXTURE12]) { gl.activeTexture(u); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); }
   }
+  // uydagi ekranlar: 13: atlas, 14: televizor. Birinchi marta xonaga kirilganda yaratiladi
+  let shown = false; const screens = (live, still) => { if (!shown) { shown = true; image(13, gl.TEXTURE_2D, gl.CLAMP_TO_EDGE); image(14, gl.TEXTURE_2D, gl.CLAMP_TO_EDGE, false); for (const u of [13, 14]) { gl.activeTexture(gl.TEXTURE0 + u); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([8, 10, 14, 255])); } gl.activeTexture(gl.TEXTURE13); gl.generateMipmap(gl.TEXTURE_2D); } if (still) upload(13, still); if (live) { gl.activeTexture(gl.TEXTURE14); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, live); } };
   const sheetOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
   const upload = (unit, c, premul = false) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premul); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); };
   { // barglar: to'rt xil shoxcha
@@ -153,7 +155,7 @@ const Render = (cv) => {
 
   // --- chizish ro'yxatlari ---
   class Bin { constructor(s) { this.s = s; this.a = new Float32Array(8 * INST); this.n = 0; this.d = 0; this.from = 0; } }
-  const lists = {}; for (const n of ['cast', 'sift', 'folkCast', 'castFar', 'siftFar', 'car', 'wall', 'shiny', 'town', 'rare', 'leaf', 'folk', 'car~', 'wall~', 'shiny~', 'town~', 'rare~', 'blot', 'sky', 'glass', 'fx', 'mini']) lists[n] = new Map();
+  const lists = {}; for (const n of ['cast', 'sift', 'folkCast', 'castFar', 'siftFar', 'car', 'wall', 'shiny', 'town', 'rare', 'leaf', 'folk', 'car~', 'wall~', 'shiny~', 'town~', 'rare~', 'blot', 'sky', 'glass', 'fx', 'mini', 'uy']) lists[n] = new Map();
   const FADES = { car: 'car~', wall: 'wall~', town: 'town~', rare: 'rare~', shiny: 'shiny~' }; // so'nayotgan nusxalar alohida: ular qimmatroq chiziladi
   const put = (pass, s, m, col, seed, a = 1, soft = 1, d = 0, u = 0, w = 0) => { if (s.rare && pass === 'town') pass = 'rare'; else if (s.glass && pass === 'wall') pass = 'shiny'; if (a < .996 && FADES[pass]) pass = FADES[pass]; let b = lists[pass].get(s); if (!b) lists[pass].set(s, b = new Bin(s)); if (!b.n || d < b.d) b.d = d; let k = b.n * INST; if (k + INST > b.a.length) { const g = new Float32Array(b.a.length * 2); g.set(b.a); b.a = g; } const A = b.a; for (let i = 0; i < 16; i++) A[k + i] = m[i]; A[k + 16] = col[0]; A[k + 17] = col[1]; A[k + 18] = col[2]; A[k + 19] = seed; A[k + 20] = a; A[k + 21] = soft; A[k + 22] = u; A[k + 23] = w; b.n++; };
   const WHITE = [1, 1, 1], ONE = place(0, 0, 0);
@@ -177,7 +179,7 @@ const Render = (cv) => {
     // ko'rish piramidasi
     const P = [[3, 0, 1], [3, 0, -1], [3, 1, 1], [3, 1, -1]].map(([a, b, s]) => { const p = [0, 4, 8, 12].map((k) => VP[k + a] + s * VP[k + b]), l = hypot(p[0], p[1], p[2]); return p.map((e) => e / l); }), seen = (x, y, z, r) => { for (const p of P) if (p[0] * x + p[1] * y + p[2] * z + p[3] < -r) return false; return true; };
     // yaqin soya: kunduzi quyosh, tunda taksi ustidagi eng yaqin chiroq
-    let keyDir = L.dir, reach = 23, lampKey = 0; const ahead = unit([to[0] - eye[0], 0, to[2] - eye[2]]), spot = [one[0] + ahead[0] * 13, 0, one[2] + ahead[2] * 13];
+    let keyDir = L.dir, reach = 23, lampKey = 0; const ahead = unit([to[0] - eye[0], 0, to[2] - eye[2]]), spot = V.room ? V.room.at : [one[0] + ahead[0] * 13, 0, one[2] + ahead[2] * 13]; if (V.room) reach = V.room.reach;
     if (!sunny) { let best = 1e9, l0 = null; for (const l of V.lamps || City.lamps) { const d = hypot(l.hx - one[0], l.hz - one[2]); if (d < best) { best = d; l0 = l; } } keyDir = l0 ? unit([l0.hx - one[0], l0.h, l0.hz - one[2]]) : [0, 1, 0]; if (keyDir[1] < .35) keyDir = unit([keyDir[0], .5, keyDir[2]]); spot[0] = one[0]; spot[2] = one[2]; reach = 8; lampKey = l0 ? 1 - ease(5, 11, best) : 0; }
     const basis = (dir) => { const x = unit(cross([0, 1, 0], dir)), y = cross(dir, x); return { x, y, z: dir }; }, B = basis(keyDir);
     const ortho = (b, c, r, size, deep) => { const u = round(dot(c, b.x) * size / 2 / r) * 2 * r / size, v = round(dot(c, b.y) * size / 2 / r) * 2 * r / size, d = dot(c, b.z); return [b.x[0] / r, b.y[0] / r, -b.z[0] / deep, 0, b.x[1] / r, b.y[1] / r, -b.z[1] / deep, 0, b.x[2] / r, b.y[2] / r, -b.z[2] / deep, 0, -u / r, -v / r, d / deep, 1]; }; // soya chetlari titramasin: xarita butun pikselga suriladi
@@ -275,7 +277,7 @@ const Render = (cv) => {
     const X = unit(cross(V.up || [0, 1, 0], unit(sub(eye, to)))), Z = unit(sub(eye, to)), Y = cross(Z, X), a = Math.tan(fov / 2); vals.uVP = VP; vals.uRay = [...X.map((e) => e * a * asp), ...Y.map((e) => e * a), ...Z.map((e) => -e)]; vals.uMoon = unit([-.60, .42, -.62]); vals.uDent = T.dents; vals.uPush = T.push;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.colorMask(false, false, false, false); run('wall', pro.cast, vals); run('shiny', pro.cast, vals); gl.colorMask(true, true, true, true); // devorlar chuqurligi oldindan: orqada qolgani bo'yalmaydi
-    run('car', pro.car, vals); gl.depthFunc(gl.LEQUAL); run('wall', pro.wall, vals); run('shiny', pro.shiny, vals); gl.depthFunc(gl.LESS); run('town', pro.town, vals); run('rare', pro.rare, vals); run('leaf', pro.leaf, vals); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); run('car~', pro.car, vals); run('folk', pro.folk, vals); run('town~', pro.town, vals); run('rare~', pro.rare, vals); run('wall~', pro.wall, vals); run('shiny~', pro.shiny, vals); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    run('car', pro.car, vals); gl.depthFunc(gl.LEQUAL); run('wall', pro.wall, vals); run('shiny', pro.shiny, vals); gl.depthFunc(gl.LESS); if (V.room) run('uy', pro.uy, { ...vals, ...V.room.vals }); run('town', pro.town, vals); run('rare', pro.rare, vals); run('leaf', pro.leaf, vals); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); run('car~', pro.car, vals); run('folk', pro.folk, vals); run('town~', pro.town, vals); run('rare~', pro.rare, vals); run('wall~', pro.wall, vals); run('shiny~', pro.shiny, vals); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     if (out.probe) out.probe('land'); for (const [k, from, n] of [['land', land.split, land.n - land.split], ['road', 0, land.split]]) { const q = ready(pro[k]); gl.useProgram(q.p); send(q, vals); gl.bindVertexArray(land.vao); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, from * 4); }
     const fx = ready(pro.fx), strip = (vao, from, n) => { if (n <= 0) return; gl.useProgram(fx.p); send(fx, vals); at(vao, last); gl.drawElementsInstanced(gl.TRIANGLES, n * 6, gl.UNSIGNED_INT, from * 24, 1); };
     gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); strip(skids.vao, 0, skidN); gl.disable(gl.POLYGON_OFFSET_FILL); run('blot', pro.fx, vals); gl.disable(gl.BLEND);
@@ -289,6 +291,6 @@ const Render = (cv) => {
   // hamma dasturlarni oldindan tayyorlash: o'yin boshlangach birinchi marta ishlatilgan shader kadrni to'xtatib qo'ymasin
   const slow = gl.getExtension('KHR_parallel_shader_compile'), all = () => [...new Set([...Object.values(pro), ...Object.values(twin).flatMap((t) => [t.all, t.day])])];
   const warm = async (tell) => { const list = all(); for (let i = 0; i < list.length; i++) { while (slow && !gl.isContextLost() && !gl.getProgramParameter(list[i].p, slow.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 12)); ready(list[i]); if (tell) tell((i + 1) / list.length); if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0)); } };
-  out.faces = 2; Object.assign(out, { warm, gl, draw, fit, sky, letters, plate, models, skid, light, ready: () => !!real, SCALE, ring: S.ring, size: () => [cv.width, cv.height], clearSkids: () => { skidN = skidAt = 0; } });
+  out.faces = 2; Object.assign(out, { screens, warm, gl, draw, fit, sky, letters, plate, models, skid, light, ready: () => !!real, SCALE, ring: S.ring, size: () => [cv.width, cv.height], clearSkids: () => { skidN = skidAt = 0; } });
   return out;
 };

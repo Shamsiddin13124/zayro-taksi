@@ -559,5 +559,40 @@ void main() {
 precision highp float; precision highp sampler2DArray; uniform sampler2DArray uMat; uniform int uLayer; out vec4 O;
 void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec2 g = vec2(texelFetch(uMat, ivec3((p.x + 1) & 511, p.y, uLayer), 0).a - texelFetch(uMat, ivec3((p.x - 1) & 511, p.y, uLayer), 0).a, texelFetch(uMat, ivec3(p.x, (p.y + 1) & 511, uLayer), 0).a - texelFetch(uMat, ivec3(p.x, (p.y - 1) & 511, uLayer), 0).a); O = vec4(clamp(g * .5 + .5, 0., 1.), 0., 1.); }`;
   const mini = (land) => (land ? LIB.replace('precision highp int;', 'precision highp int;\n#define LAND\n') : LIB + 'uniform mat3 uRay;\n') + MINI;
-  return { VS, VS_LEAF, VS_DENTS: VS.replace('precision highp int;', 'precision highp int;\n#define DENTS'), VS_LAND, VS_FOLK, SKY, ROAD: GROUND('ROADS'), BLOCK: GROUND('BLOCKS'), WALL: TOWN('WALLS'), GLASS: TOWN('GLASSY'), TOWN: TOWN('COMMON'), RARE: TOWN('RARE'), LEAF, FX, FOLK, CAR: CAR(false), PANE: CAR(true), MINI: mini(false), MINI_LAND: mini(true), PLAIN, SIFT, QUAD, BAKE, RELIEF };
+  // --- xona ichi: haqiqiyroq yorug'lik. Shiftdagi chiroqlar, derazadan tushgan nur, silliq yuzalarda xonaning o'z aksi ---
+  const INDOOR = LIB + `
+uniform vec4 uRoomO, uRoomS, uWin, uTvP; uniform vec3 uRoomF, uRoomW, uAir, uTvC; uniform sampler2D uScr, uLive;
+const vec3 WARM = vec3(1., .90, .76);
+float lampAt(vec2 h, float blur) { float n = uRoomO.w, w = uRoomS.x * 2., u = (h.x + uRoomS.x) / w * n, f = (fract(u) - .5) * w / n; vec2 d = abs(vec2(f, h.y)) - vec2(.45, uRoomS.z * .55); float e = max(d.x, d.y); return smoothstep(blur, -blur * .6, e); }
+vec3 room(vec3 q, vec3 R, float rough) { // xona qutisiga urilgan nur: devor, shift, pol, deraza
+  vec3 c = vec3(0., uRoomS.y * .5, 0.), H = vec3(uRoomS.x, uRoomS.y * .5, uRoomS.z), r = R + step(abs(R), vec3(1e-4)) * 1e-4, t3 = (sign(r) * H - (q - c)) / r; float t = max(min(t3.x, min(t3.y, t3.z)), 0.); vec3 h = q + r * t; float b = .04 + rough * (.5 + t * .4);
+  vec3 wall = uRoomW * (.42 + .22 * smoothstep(0., uRoomS.y, h.y)), k = wall;
+  float up = smoothstep(uRoomS.y - b, uRoomS.y + .02, h.y), dn = smoothstep(b, -.02, h.y); k = mix(k, uRoomF * .5, dn); k = mix(k, vec3(.60), up) + WARM * lampAt(h.xz, b + .02) * up * 3.2 * (1. - rough * .5);
+  vec2 w = uWin.w < .5 ? vec2(h.z - uWin.z, h.y - uWin.y) : vec2(h.x - uWin.x, h.y - uWin.y); float at = uWin.w < .5 ? smoothstep(b + .1, 0., h.x + uRoomS.x) : smoothstep(b + .1, 0., uRoomS.z - h.z); vec2 e = abs(w) - vec2(1.1, .75); k += uAir * 1.9 * at * smoothstep(b, -b, max(e.x, e.y)); return k;
+}
+void main() {
+  vec3 N = normalize(vN), V = normalize(uEye - vW), p = vO, base = vC * uCol, emi = vec3(0.), q = vW - uRoomO.xyz; if (dot(N, V) < 0.) N = -N; float rough = .62, f0 = .04, metal = 0., ao = 1.;
+  if (vK == 94) { O = vec4(srgb(base), 1.); return; }
+  vec2 m2 = abs(vM.y) > .7 ? p.xz : abs(vM.x) > .7 ? p.zy : p.xy; vec4 tx = texture(uMat, vec3(m2 / 1.7, 3.));
+  if (vK == 72) { emi = base; base = vec3(.02); rough = .3; }
+  else if (vK == 80) { rough = .07; base = base * .7 + .002; } // qora lak
+  else if (vK == 81) { float g = texture(uMat, vec3(vec2(m2.x * .12, m2.y * 9.), 3.)).r; metal = .92; rough = .30 + .12 * g; base *= .86 + .22 * g; } // taralgan metall
+  else if (vK == 82) { vec3 k = vC.z < .5 ? textureLod(uLive, vC.xy, 0.).rgb : texture(uScr, vC.xy).rgb; emi = k * k * 1.55 * uCol; base = vec3(.006); rough = .06; }
+  else if (vK == 83) { float w = sin(m2.x * 900.) * sin(m2.y * 900.), fz = fall(1., 4., length(vW - uEye)); base *= .82 + .30 * tx.r + .10 * w * fz; rough = 1.; f0 = .0; base += pow(1. - max(dot(N, V), 0.), 3.) * base * .7; } // mato
+  else if (vK == 84) { vec2 u = p.xz; float row = floor(u.y / .19), of = hash(vec2(row, 3.)) * 1.7, col = floor((u.x + of) / 1.7); vec2 f = vec2(fract((u.x + of) / 1.7) * 1.7, fract(u.y / .19) * .19); float h = hash(vec2(row, col)), gr = texture(uMat, vec3((u.x + h * 9.) * .22, u.y * 3.6 + h * 5., 3.)).r, fi = texture(uMat, vec3((u.x + h * 4.) * .9, u.y * 14., 3.)).r; base *= (.70 + .42 * h) * (.72 + .36 * gr + .22 * fi); float seam = max(max(on(f.x - .004), on(1.696 - f.x)), max(on(f.y - .0035), on(.1865 - f.y))); base *= 1. - .62 * seam; rough = .30 + .18 * gr + .3 * seam; } // parket
+  else if (vK == 89) { vec2 g = abs(fract(p.xz / .8 + .5) - .5) * .8; float s = on(min(g.x, g.y) - .004); vec2 id = floor(p.xz / .8 + .5); float mv = texture(uMat, vec3(p.xz / 2.3 + hash(id), 3.)).r; base = mix(base * (.86 + .10 * hash(id) + .16 * mv), base * .5, s); rough = .16 + .5 * s; } // plitka
+  else if (vK == 85) { rough = .22; } else if (vK == 86) { base *= .93 + .12 * tx.r; rough = .95; } else if (vK == 87) { metal = 1.; rough = .06; } else if (vK == 88) { base *= .9 + .2 * tx.r; rough = .55; }
+  else if (vK == 90) { vec2 u = abs(vM.y) > .7 ? p.xz : abs(vM.x) > .7 ? p.zy : p.xy; float gr = texture(uMat, vec3(vec2(u.x * .25, u.y * 4.2), 3.)).r, fi = texture(uMat, vec3(vec2(u.x * .8, u.y * 17.) + .3, 3.)).r; base *= .62 + .42 * gr + .24 * fi; rough = .38 + .15 * gr; }
+  else if (vK == 91) { rough = .03; f0 = .08; base *= .6; } else if (vK == 93) { vec3 k = texture(uScr, vC.xy).rgb; base = k * k * .85; rough = .5; }
+  // yorug'lik
+  vec3 E = vec3(0.), sp = vec3(0.), R = reflect(-V, N); float nv = max(dot(N, V), 0.), n = uRoomO.w, S = shade(N, .012, .0011), key = mix(.52, 1., S);
+  for (int i = 0; i < 5; i++) { if (float(i) >= n) break; float x = ((float(i) + .5) / n * 2. - 1.) * uRoomS.x, z = clamp(q.z, -uRoomS.z * .55, uRoomS.z * .55); vec3 L = vec3(x, uRoomS.y - .05, z) - q; float l2 = dot(L, L); L /= sqrt(l2); E += WARM * (max(dot(N, L), 0.) * .8 + .2 * max(dot(N, L) * .5 + .5, 0.)) * max(L.y, .06) * 4.3 / (l2 + 1.1); }
+  E *= key; { vec3 L = uWin.xyz - q; float l2 = dot(L, L); L /= sqrt(l2); float f = uWin.w < .5 ? -L.x : L.z; E += uAir * max(dot(N, L) * .85 + .15, 0.) * max(f, 0.) * 3.4 / (l2 + 1.4); }
+  if (uTvP.w > 0.) { vec3 L = uTvP.xyz - q; float l2 = dot(L, L); L /= sqrt(l2); E += uTvC * uTvP.w * max(dot(N, L), 0.) * smoothstep(-.1, .5, -L.z) * 1.6 / (l2 + .6); }
+  vec3 cd = vec3(uRoomS.x - abs(q.x), min(q.y, uRoomS.y - q.y), uRoomS.z - abs(q.z)); vec3 nn = abs(N); float c1 = mix(cd.x, 9., nn.x), c2 = mix(cd.y, 9., nn.y), c3 = mix(cd.z, 9., nn.z); ao = (.62 + .38 * smoothstep(0., .55, c1)) * (.66 + .34 * smoothstep(0., .5, c2)) * (.62 + .38 * smoothstep(0., .55, c3));
+  E += mix(uRoomF * .30 + .10, vec3(.36, .355, .34), N.y * .5 + .5) * mix(.78, 1., S); E *= ao;
+  vec3 en = room(q, R, rough) * mix(.7, 1., S); float F = f0 + (1. - f0) * pow(1. - nv, 5.) * (1. - rough) * (1. - rough); vec3 c = base * (1. - metal) * E * 1.18 + en * mix(vec3(F * (1. - rough * .75)), base, metal);
+  O = vec4(srgb(film(c + emi)), 1.);
+}`;
+  return { VS, VS_LEAF, VS_DENTS: VS.replace('precision highp int;', 'precision highp int;\n#define DENTS'), VS_LAND, VS_FOLK, SKY, ROAD: GROUND('ROADS'), BLOCK: GROUND('BLOCKS'), WALL: TOWN('WALLS'), GLASS: TOWN('GLASSY'), TOWN: TOWN('COMMON'), RARE: TOWN('RARE'), LEAF, FX, FOLK, CAR: CAR(false), PANE: CAR(true), MINI: mini(false), MINI_LAND: mini(true), PLAIN, SIFT, QUAD, BAKE, RELIEF, INDOOR };
 })();
