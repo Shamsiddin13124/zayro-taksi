@@ -10,6 +10,7 @@
     p.man = Life.newMan({ stand: true, wave: false, x: p.x, z: p.z, y: City.ground(p.x, p.z), style: 0, k: 1.04, col: [.10, .50, .03], look: p.face, yaw: p.face });
     City.block(p.cx, p.cz, p.s.axis === 'x' ? 2.3 : 1, p.s.axis === 'x' ? 1 : 2.3, 1.6);
   }
+  window.DpsPosts = posts;
   const near = (p, x, z, d) => hypot(p.x - x, p.z - z) < d;
   const cars = Extra.cars, scene = Extra.scene, step = Extra.step;
   Extra.cars = (list) => {
@@ -26,7 +27,7 @@
     const x = car.p[0], z = car.p[2], kmh = hypot(car.v[0], car.v[2]) * 3.6;
     for (const p of posts) {
       p.wait -= dt; const close = near(p, x, z, 45); p.man.wave = close && kmh > 45; p.man.look = close ? Math.atan2(z - p.z, x - p.x) : p.face; p.man.gone = false;
-      if (kmh > POST_LIMIT && p.wait <= 0 && near(p, x, z, p.s.half + 6)) { p.wait = 20; Extra.alarm(); }
+      if (kmh > POST_LIMIT && p.wait <= 0 && near(p, x, z, p.s.half + 6)) { p.wait = 20; Extra.alarm(); if (window.Dps) Dps.heat(1); }
     }
     return out;
   };

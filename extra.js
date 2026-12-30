@@ -37,14 +37,14 @@ const Extra = (() => {
     if (last && hypot(x - last[0], z - last[1]) > 25) { trail = []; cop = null; return; }
     if (trail.length > 600) trail.splice(0, 100);
     calm -= dt; fast = v * 3.6 > 100 ? fast + dt : 0; if (wanted && calm > 0) wanted = false; const total = trail[trail.length - 1][2];
-    if (!cop && calm <= 0 && (wanted || fast > 1.2) && total - trail[0][2] > 40) { wanted = false; cop = { id: 2, s: total - 35, v: v * .7, x, z, yaw: car.yaw, spin: 0 }; caught = chaseT = 0; Hud.note("Bodring: to'xtang! Tezlikni oshirdingiz", true, 3); Sound.play('radar'); }
+    if (!cop && calm <= 0 && (wanted || fast > 1.2 && (!api.sees || api.sees(x, z))) && total - trail[0][2] > 40) { const why = typeof wanted === "string" ? wanted : "Tezlikni oshirdingiz"; wanted = false; cop = { id: 2, s: total - 35, v: v * .7, x, z, yaw: car.yaw, spin: 0 }; caught = chaseT = 0; Hud.note("Bodring: to'xtang! " + why, true, 3); Sound.play('radar'); }
     if (!cop) return;
     chaseT += dt; const gap = total - cop.s, want = gap < 7 ? min(v, 45) : 47; cop.v += max(-14 * dt, min(8 * dt, want - cop.v)); cop.s = min(total - 5.5, cop.s + cop.v * dt);
     let i = trail.length - 1; while (i > 1 && trail[i - 1][2] > cop.s) i--; const a = trail[max(0, i - 1)], b = trail[i], k = (cop.s - a[2]) / ((b[2] - a[2]) || 1);
     if (b !== a) { cop.x = a[0] + (b[0] - a[0]) * k; cop.z = a[1] + (b[1] - a[1]) * k; if (cop.v > .5) cop.yaw = atan2(b[1] - a[1], b[0] - a[0]); } cop.spin += cop.v * dt / .3;
     caught = gap < 9 && v < 3 ? caught + dt : 0;
-    if (caught > 1.5) { const fine = min(50000, Job.save.money); Job.pay(fine); Hud.note('Bodring ushladi: ' + Hud.sum(fine) + " so'm jarima", true, 3.5); cop = null; calm = 30; }
-    else if (gap > 170 || chaseT > 60) { Hud.note('Bodringdan qutuldingiz!', false, 2.5); cop = null; calm = 30; }
+    if (caught > 1.5) { const fine = min(50000 + (api.law ? api.law('ushladi') : 0), Job.save.money); Job.pay(fine); Hud.note('Bodring ushladi: ' + Hud.sum(fine) + " so'm to'landi", true, 3.5); cop = null; calm = 30; }
+    else if (gap > 170 || chaseT > 60) { Hud.note(api.law ? "Qochdingiz, lekin raqamingiz eslab qolindi" : 'Bodringdan qutuldingiz!', !!api.law, 3); if (api.law) api.law('qochdi'); cop = null; calm = 30; }
   };
 
   // --- yoqilg'i va zaryad: elektromobillar zaryadlash shoxobchasida, qolganlari zapravkada to'ldiradi ---
@@ -104,7 +104,7 @@ const Extra = (() => {
   };
 
   const carOf = (o, col, model) => ({ id: model, kind: 0, x: o.x, z: o.z, m: T3.heading(o.x, City.ground(o.x, o.z), o.z, o.yaw || 0), col, spin: o.spin, steer: 0, brake: 0, turn: 0, lit: 0 });
-  const api = { load, gauge, calmDown: () => { trail = []; cop = null; },  alarm: () => { if (!cop && calm <= 0) wanted = true; },
+  const api = { load, gauge, calmDown: () => { trail = []; cop = null; },  alarm: (why) => { if (!cop && calm <= 0) wanted = why || true; },
     id: 'byd', tank, fill, nearestStation, get charging() { return charge; }, HZ, PRICE, SPOIL, RIMS, shop, upOf, owns, cost, tune, wallet, keep, pay, stations, goRoad, goCity,
     get road() { return road; }, get race() { return race; }, get cop() { return cop; }, get bots() { return bots; },
     step: (car, dt) => { if (road) { racing(car, dt); return rails(car, dt); } police(car, dt); fuel(car, dt); return false; },

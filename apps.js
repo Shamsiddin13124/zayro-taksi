@@ -107,7 +107,9 @@ const Apps = (() => {
   const PAGE = { pult: pagePult, hayot: (v) => Walk.page(v), taksi: pageTaxi, uz: pageUz, tosh: pageTosh, qosh: pageQosh, uyxar: pageUyMap, uylar: pageHomes, kontakt: pageCalls, dokon: pageShop, sumka: pageBag, bank: pageBank, radio: pageRadio, yordam: pageHelp };
   const open = (name, v) => { view = v; now = name; v.textContent = ''; PAGE[name](v); }, title = (n) => ({ uz: "O'zbekiston", tosh: 'Butun Toshkent', xarita: 'Shahar', qosh: "Qo'shni davlatlar", uyxar: 'Uylar xaritasi' }[n] || ICON[n][0]);
   const DIRECT = { garaj: () => { Phone.close(); Game.toGarage(); }, sozlama: () => { Phone.close(); Game.pause(true); } };
-  for (const [id, [name, col, path]] of Object.entries(ICON)) { const i = el('i', '', svg('0 0 24 24', path)); i.style.setProperty('--c', col); const b = btn(i, () => { Sound.play('tap'); (DIRECT[id] || (() => Phone.go(id)))(); }); b.dataset.app = id; b.append(name); document.getElementById('ph-apps').append(b); }
+  const icon = (id, [name, col, path]) => { const i = el('i', '', svg('0 0 24 24', path)); i.style.setProperty('--c', col); const b = btn(i, () => { Sound.play('tap'); (DIRECT[id] || (() => Phone.go(id)))(); }); b.dataset.app = id; b.append(name); document.getElementById('ph-apps').append(b); return b; }; for (const [id, q] of Object.entries(ICON)) icon(id, q);
+  // boshqa fayllar o'z ilovasini qo'shadi
+  const add = (id, ic, page) => { ICON[id] = ic; PAGE[id] = page; return icon(id, ic); }, badge = (id, n) => { const b = document.querySelector('#ph-apps [data-app=' + id + ']'); if (b) { if (n) b.dataset.n = n; else delete b.dataset.n; } };
   document.getElementById('ph-tash').prepend(maps('xarita'));
 
   // --- o'yin qadami: uyga kelish va safar ---
@@ -116,6 +118,6 @@ const Apps = (() => {
   Extra.step = (car, dt) => { const r = step0(car, dt); trek(car, dt); const h = main(); if (h && !Extra.road && !Drift.on) { const d = hypot(h.px - car.p[0], h.pz - car.p[2]); if (d > 14) atHome = false; else if (!atHome && d < 5.5 && hypot(car.v[0], car.v[2]) < 1) { atHome = true; Extra.fill(1); Game.mend(); Extra.keep(); Hud.note("Uyga keldingiz: mashina to'ldirildi va tuzatildi", false, 3.5); Sound.play('done'); } } return r; };
   Extra.marks = (list, car) => { marks0(list, car); if (!Extra.road) for (const h of homes) if (owns(h.id) && !h.flat) list.push({ x: h.px, z: h.pz, y: City.ground(h.px, h.pz) + .05, r: 2.4, h: 1.5, col: [.55, .25, 1], a: h.id === S().home ? .85 : .4 }); };
   Extra.scene = (car, T) => { const L = scene0(car, T); if (trip && Extra.road && trip.left > -60 && trip.left < 700) L.push({ s: 'gate', m: T3.place(car.p[0] + trip.left, 0, Extra.HZ) }); return L; };
-  return { homes, owns, sale, pics, specs, open, title, buy, leave, CITY, rent, get trip() { return trip; } };
+  return { add, badge, ui: { el, btn, row, svg, spend, earn, som, again: () => again() }, homes, owns, sale, pics, specs, open, title, buy, leave, CITY, rent, get trip() { return trip; } };
 })();
 window.Apps = Apps;
