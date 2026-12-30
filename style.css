@@ -379,3 +379,5 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; color: var(--soft) }
   #hud #b-exit { left: calc(var(--l) + 264px); translate: none; min-height: 44px; font-size: 15px; padding: 0 14px 0 11px }
 }
 @media (orientation: landscape) and (max-height: 520px) { #ph-view .uyk { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: auto auto 1fr } #ph-view .uyr { grid-column: 1; grid-row: 1; aspect-ratio: 16 / 9.6 } #ph-view .uyq { grid-column: 1; grid-row: 2 / 4; align-self: start } #ph-view .uyq span { font-size: 10px } #ph-view .uyt { grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-start; justify-content: center } #ph-view .uyb { grid-column: 2; grid-row: 2 / 4; flex-direction: column; justify-content: flex-start; padding-top: 0 } #phone #ph-view .uyb button { flex: none; min-height: 40px } }
+
+.lrow .dot.ph { width: 62px; height: 50px; object-fit: contain; background: #E9EDF4; box-shadow: none; border-radius: 10px } .lrow:has(.ph) { padding-left: 7px }
