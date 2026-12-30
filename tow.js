@@ -92,7 +92,7 @@ const Rescue = (() => {
   const end = () => { // boshqaruv o'yinchiga qaytadi
     play = null; if (!side.length || !base || truck && truck.at !== undefined) { side = []; truck = taxi = null; } cable = null; charging = false; shot = null; taxiSwap = null; warn(); $('b-skip').hidden = true; $('hud').classList.remove('film'); $('charge').hidden = true; Hud.fade(false);
   };
-  const start = () => {
+  const start = () => { Walk.off(true);
     if (play || !window.Game || Game.phase !== 'play') return; if (Game.outside) { Hud.note('Evakuator faqat shahar ichida keladi', true, 2.5); return; } if (Job.busy) { Hud.note("Yo'lovchi o'tirib yoki tushib bo'lsin", true, 2.5); return; }
     Phone.cancel(); Extra.calmDown(); T = 0; side = []; truck = taxi = null; play = script(); $('charge').hidden = true; $('race').hidden = true; Hud.show('talk', false); $('b-skip').hidden = false; $('hud').classList.add('film');
   };

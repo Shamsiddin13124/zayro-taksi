@@ -10,7 +10,7 @@ const Drift = (() => {
   const toggleSignal = () => { const u = Extra.upOf(Extra.id); if (!u.light) { Hud.note("Avval tyuningdan migalka o'rnating", true, 2.5); return; } signal = !signal; Hud.note(signal ? (u.siren ? 'Migalka va serena yoqildi' : 'Migalka yoqildi') : "Migalka o'chirildi", false, 1.6); Sound.play('tap'); };
 
   // --- drift maydoni: shahar tashqarisidagi 800 x 800 m to'siqsiz asfalt (City.ARENA), orqa g'ildiraklar sirpansa ball beriladi ---
-  const start = () => {
+  const start = () => { Walk.off(true);
     if (Game.phase === 'ready') Game.begin('free');
     if (Game.phase !== 'play') return;
     Job.mode('free'); on = true; heat = 0; score = 0; Phone.cancel(); Game.car.place(A.x, A.z + 60, 0); Game.cam.yaw = 0; $('map').style.visibility = 'hidden';

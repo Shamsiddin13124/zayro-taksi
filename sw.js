@@ -1,6 +1,6 @@
 'use strict';
 // yangi versiya chiqqanda shu fayl o'zgaradi va brauzer hamma faylni qaytadan yuklaydi
-const VERSION = 'zayro-8a058c7c204e', FILES = ["./", "anim.js", "apps.js", "auth.js", "cars.js", "city.js", "cops.js", "data.js", "drift.js", "engine.js", "extra.js", "game.js", "home.js", "hud.js", "index.html", "input.js", "job.js", "landmarks.js", "life.js", "math.js", "people.js", "phone.js", "physics.js", "render.js", "shaders.js", "shapes.js", "sound.js", "style.css", "toshkent.js", "tow.js", "truck.js", "img/drift.webp", "img/erkin.webp", "img/ish.webp", "img/poyga.webp", "img/trassa.webp", "img/yuklash-tik.webp", "img/yuklash.webp"];
+const VERSION = 'zayro-2c6c80896fd0', FILES = ["./", "anim.js", "apps.js", "auth.js", "cars.js", "city.js", "cops.js", "data.js", "drift.js", "engine.js", "extra.js", "game.js", "home.js", "hud.js", "index.html", "input.js", "job.js", "landmarks.js", "life.js", "math.js", "people.js", "phone.js", "physics.js", "render.js", "rooms.js", "shaders.js", "shapes.js", "sound.js", "style.css", "toshkent.js", "tow.js", "truck.js", "walk.js", "img/drift.webp", "img/erkin.webp", "img/ish.webp", "img/poyga.webp", "img/trassa.webp", "img/yuklash-tik.webp", "img/yuklash.webp"];
 // garajdagi qo'shimcha modellar tanlanganda yuklanadi va shu yerda qoladi; model fayli o'zgarsa raqam ham o'zgaradi
 const MODELS = 'zayro-modellar-5590b964';
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
