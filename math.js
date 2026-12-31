@@ -38,7 +38,7 @@ const T3 = (() => {
     for (let b = 0; b < nv; b++) for (let a = 0; a < nu; a++) { const i = b * (nu + 1) + a, k = i + nu + 1; tri(i, i + 1, k + 1); tri(i, k + 1, k); }
     const mid = [0, 0, 0], keys = P.map((p, i) => { const key = p.map((x) => round(x * 1e4)).join(), w = weld.get(key) || weld.set(key, [0, 0, 0]).get(key); for (let d = 0; d < 3; d++) { w[d] += N[i][d]; mid[d] += p[d] / P.length; } return key; });
     let out = 0; P.forEach((p, i) => { out += dot(N[i], sub(p, mid)); });
-    P.forEach((p, i) => { const n = unit(weld.get(keys[i])).map((x) => x * (sign(out) || 1)); V.push(...p, ...n, ...col, kind); });
+    P.forEach((p, i) => { const n = unit(weld.get(keys[i])).map((x) => x * (sign(out) || 1)); V.push(...p, ...n, ...(typeof col === 'function' ? col((i % (nu + 1)) / nu, floor(i / (nu + 1)) / nv) : col), kind); });
   };
   const face = (P, n, kind, cols = W) => { const at = V.length / 10; P.forEach((p, i) => V.push(...p, ...(n[0].length ? n[i] : n), ...(cols[0].length ? cols[i] : cols), kind)); I.push(at, at + 1, at + 2, at, at + 2, at + 3); }; // to'rtburchak
   const box = ([x, y, z], [a, b, c], kind, col = W, floorless = false) => {

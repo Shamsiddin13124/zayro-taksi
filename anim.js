@@ -108,11 +108,12 @@ const Anim = (() => {
     const { mul, place } = T3m(), o = [head[0] - K * .018, head[1] - K * 1.635, head[2]], m = mul(shell, mul(place(o[0], o[1], o[2]), [K, 0, 0, 0, 0, K, 0, 0, 0, 0, K, 0, 0, 0, 0, 1])), S = Shapes.sit;
     const push = (shape, mat) => out.push({ shape, m: mat, col, seed, soft: style });
     push(S.legs[style === 1 || style === 5 ? 1 : 0], m); if (!hide) { push(S.torso, m); push(S.head[style], m); }
-    [-1, 1].forEach((s, i) => { const sh = [o[0] - K * .035, o[1] + K * 1.40, o[2] + s * K * .20], h = hands[i], e = elbow(sh, h, [-.2, -1, s * .8]);
+    [-1, 1].forEach((s, i) => { const sh = [o[0] - K * .035, o[1] + K * 1.395, o[2] + s * K * .178], h = hands[i], e = elbow(sh, h, [-.2, -1, s * .8]);
       push(S.upper, limb(xform(shell, sh), xform(shell, e), 1)); push(S.fore, limb(xform(shell, e), xform(shell, h), 1)); const d = norm([h[0] - e[0], h[1] - e[1], h[2] - e[2]]); push(S.hand, limb(xform(shell, h), xform(shell, [h[0] + d[0] * .085, h[1] + d[1] * .085, h[2] + d[2] * .085]), 1)); });
   };
+  const SEAT = { byd: .20, cobalt: .20, nexia1: .15, gentra: .04 }; // o'rindig'i oldinroq turgan modellar: haydovchi suyanchiq ichiga botmasin
   const driver = (out, shell, car, steer, inside) => {
-    const { mul, place, rotZ, rotX } = T3m(), head = [car.eye[0] - .075, car.eye[1] - .012, car.eye[2]], a = max(-1.25, min(1.25, steer * 13)), w = mul(place(...car.helm), mul(rotZ(-.42), rotX(a)));
+    const { mul, place, rotZ, rotX } = T3m(), head = [car.eye[0] - .075 + (SEAT[car.id] || 0), car.eye[1] - .012, car.eye[2]], a = max(-1.25, min(1.25, steer * 13)), w = mul(place(...car.helm), mul(rotZ(-.42), rotX(a)));
     seated(out, shell, head, [.42, .55, .74], .31, 0, [xform(w, [.005, .02, -.168]), xform(w, [.005, .02, .168])], inside);
   };
   const rider = (out, shell, car, side, col, seed, style, front) => {
