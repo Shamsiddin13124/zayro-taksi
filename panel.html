@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://zayro-taksi.pages.dev https://zayro-taksi.fahriddinhasanov712.workers.dev; img-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://zayro.crystalai.uz https://zayro-taksi.pages.dev https://zayro-taksi.fahriddinhasanov712.workers.dev; img-src 'self'">
 <title>Zayro tarifi: admin panel</title>
 <style>
 :root{--ink:#0B1022;--y:#FFC629;--line:#D9DCE6;--g:#1F7A4D;--r:#B3261E}*{box-sizing:border-box}body{margin:0;background:#F2F3F7;color:#14182A;font:16px/1.4 system-ui,sans-serif}
@@ -12,7 +12,7 @@ button{min-height:44px;padding:0 16px;border:0;border-radius:10px;font:inherit;f
 </style></head><body>
 <header><b>Zayro admin</b><button id="yangila" type="button" hidden>Yangilash</button><button id="chiq" type="button" hidden>Chiqish</button></header>
 <main>
-<p id="yuk">Serverga ulanmoqda...</p>
+<div id="yuk"><p id="yukt" style="white-space:pre-line">Serverga ulanmoqda...</p><button id="qayta" class="a" type="button" hidden>Qayta urinish</button></div>
 <form id="ochish" hidden><h2>Panelni birinchi marta ochish</h2><label>Bir martalik ochish kodi<input name="kod" autocomplete="off" autocapitalize="characters" required></label><label>Yangi parol (kamida 10 ta belgi)<input name="parol" type="password" autocomplete="new-password" minlength="10" maxlength="100" required></label><label>Parolni takrorlang<input name="parol2" type="password" autocomplete="new-password" required></label><button class="a">Panelni ochish</button></form>
 <form id="kirish" hidden><h2>Kirish</h2><input type="text" name="user" value="zayro-admin" autocomplete="username" hidden><label>Admin paroli<input name="parol" type="password" autocomplete="current-password" required></label><button class="a">Kirish</button></form>
 <div id="ish" hidden>
