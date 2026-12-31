@@ -11,7 +11,7 @@ const Phone = (() => {
   const step = (car, dt) => { // Job.step dan keyin chaqiriladi: navigator yo'li buyurtma yo'lidan ustun turadi
     if (!nav) return; const x = car.p[0], z = car.p[2], go = nav.goal; nav.t -= dt;
     if (!nav.route || (nav.t <= 0 && (nav.route.off > 13 || (nav.route.wrong && nav.route.off > 5)))) { nav.route = Guide.plan(x, z, car.yaw, go); nav.t = 1.3; }
-    Guide.follow(nav.route, x, z, car.yaw); Hud.turn(Guide.nextTurn(nav.route));
+    Guide.follow(nav.route, x, z, car.yaw); Hud.turn(Guide.nextTurn((window.Pilot && Pilot.line()) || nav.route));
     if (hypot(go.x - x, go.z - z) < 8) { Hud.note('Yetib keldingiz: ' + nav.name, false, 2.5); Sound.play('done'); cancel(); }
   };
   const draw = () => {

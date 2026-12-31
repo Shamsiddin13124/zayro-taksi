@@ -122,13 +122,13 @@ const Job = (() => {
     if (state === 'idle') { if ((wait -= dt) <= 0) offer(); return; } if (state === 'offer') { if (t > 40) skip(); return; } if (state === 'bill') { if (t > 16) next(); return; }
     const goal = state === 'pickup' || state === 'board' ? from : to; plan0 -= dt; if (!route || route.goal !== goal || plan0 <= 0 && (route.off > 13 || route.wrong && route.off > 5)) { route = Guide.plan(x, z, c.yaw, goal); plan0 = 1.3; } Guide.follow(route, x, z, c.yaw);
     const near = hypot(goal.x - x, goal.z - z), side = (() => { const [a, b] = [c.R[0], c.R[2]]; return (goal.kx - x) * a + (goal.kz - z) * b > 0 ? 1 : -1; })();
-    if (state === 'pickup') { man.look = atan2(z - man.z, x - man.x); Hud.turn(Guide.nextTurn(route)); if (near < 6.2 && v < .6) { state = 'board'; t = 0; man.wave = false; man.look = undefined; G.sound('hello'); Hud.turn(null); boarding(side); } }
+    if (state === 'pickup') { man.look = atan2(z - man.z, x - man.x); Hud.turn(Guide.nextTurn((window.Pilot && Pilot.line()) || route)); if (near < 6.2 && v < .6) { state = 'board'; t = 0; man.wave = false; man.look = undefined; G.sound('hello'); Hud.turn(null); boarding(side); } }
     else if (state === 'board') {
       if (v > 1.2) { state = 'pickup'; clearScene(); man.gone = false; man.ghost = false; man.wave = true; if (rider) { rider = null; const p = spot(seat); man.x = p.x; man.z = p.z; man.y = City.ground(p.x, p.z); } Hud.talk('Shoshmang, hali o\'tirmadim!'); return; }
       scene(dt); if (!queue.length) { man.ghost = false; state = 'ride'; t = 0; soft = 1; clock = 0; reds = crashes = horn = fines = 0; c.extra = 75 + (who.f.extra || 0); route = Guide.plan(x, z, c.yaw, to); limit = route.len / (who.f.fast > .7 ? 8 : 6.2) + 18 + 9 * route.lights; set('who', who.name); show('bars', true); say('hello'); }
     } else if (state === 'ride') {
       clock += dt; const ax = c.acc[0] * c.F[0] + c.acc[2] * c.F[2], ay = c.acc[0] * c.R[0] + c.acc[2] * c.R[2], f = who.f, bad = max(0, -ax - 4.0) + max(0, ax - 3.8) * .7 + max(0, abs(ay) - 4.0) * .9; soft = clamp(soft - bad * dt * .055 * f.soft + (bad ? 0 : .008 * dt), 0, 1); if (bad > 2.2 && (-ax > 5.2 || abs(ay) > 5.6)) say('brake'); if (clock > limit * .72 && route.left > 160 && f.fast > .3 && v < 11) say('slow'); if (G.horn && f.horn) horn += dt;
-      set('where', ga(to.name) + ', ' + Hud.far(max(0, route.left))); Hud.bar('soft', soft); Hud.bar('time', 1 - clock / limit); Hud.turn(Guide.nextTurn(route));
+      set('where', ga(to.name) + ', ' + Hud.far(max(0, route.left))); Hud.bar('soft', soft); Hud.bar('time', 1 - clock / limit); Hud.turn(Guide.nextTurn((window.Pilot && Pilot.line()) || route));
       if (near < 6.2 && v < .5) { state = 'leave'; t = 0; leaving(side); Hud.turn(null); }
     } else if (state === 'leave') {
       scene(dt); if (!queue.length || t > 30) { clearScene(); inTrunk = null; rider = null; man.gone = false; man.ghost = false; man.look = atan2(z - man.z, x - man.x); man.wave = true; man.swing = -1; c.extra = 0; finish(); ghosts.push(man); man = null; }
