@@ -1,7 +1,7 @@
 'use strict';
 // Telefonda sayt faqat to'liq ekranda ochiladi: tepadagi havola satri ko'rinmaydi. Ilovada (APK) va bosh ekran belgisidan ochilganda satr yo'q, so'ralmaydi.
 (() => {
-  const D = document, R = D.documentElement, UA = navigator.userAgent, LINK = 'shamsiddin13124.github.io/zayro-taksi/';
+  const D = document, R = D.documentElement, UA = navigator.userAgent, LINK = location.hostname ? location.host + location.pathname.replace(/[^/]*$/, '') : 'zayro.crystalai.uz/';
   const phone = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine) and (min-width: 1100px)').matches;
   const ios = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, inApp = /; wv\)/.test(UA), ask = R.requestFullscreen || R.webkitRequestFullscreen;
   let app = /ilova/.test(location.hash) || navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches && !D.fullscreenElement, fails = 0, held = false, box = null;
