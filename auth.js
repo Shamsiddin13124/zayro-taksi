@@ -14,7 +14,7 @@ const Auth = (() => {
     return H.map((v) => v.toString(16).padStart(8, '0')).join('');
   };
   const hash = (pass, salt) => { let h = salt + ':' + pass; for (let i = 0; i < 1200; i++) h = sha256(h + salt); return h; };
-  const DB = 'zayro-akkauntlar', DATA = ['zayro-taksi', 'zayro-garaj', 'zayro-taksi-sozlama'], ADMIN = { name: 'devcore', salt: 'zayro-adm-7q2', hash: 'cc9797c7795aeb0af13afb246e0b61cbb6d57b3eef4e9860790682f5d33092f5' };
+  const DB = 'zayro-akkauntlar', DATA = ['zayro-taksi', 'zayro-garaj', 'zayro-taksi-sozlama', 'zayro-kalit', 'zayro-tarif'], ADMIN = { name: 'devcore', salt: 'zayro-adm-7q2', hash: 'cc9797c7795aeb0af13afb246e0b61cbb6d57b3eef4e9860790682f5d33092f5' };
   const db = { users: {}, current: null }; try { Object.assign(db, JSON.parse(localStorage.getItem(DB) || '{}')); } catch (e) { /* xotira yopiq */ }
   const keep = () => { try { localStorage.setItem(DB, JSON.stringify(db)); return true; } catch (e) { return false; } };
   const clean = (s) => String(s || '').trim().toLowerCase(), has = (n) => Object.prototype.hasOwnProperty.call(db.users, n);

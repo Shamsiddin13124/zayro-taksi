@@ -71,7 +71,7 @@ const Physics = (() => {
       const limit = min(S.lock, atan(L * 8.6 * g / max(v * v, 1)) + .105 * (S.turbo ? min(1, 25 / max(v, 1)) : 1)), assist = side * clamp((v - 4) / 6, 0, 1) * (I.free ? 0 : .82);
       const vs = this.v[0] * this.R[0] + this.v[2] * this.R[2], bend = v > 2 ? Math.atan2(-vs, abs(u)) : 0; // bend: kuzov yo'nalishi harakatdan qancha o'ngga qaragan
       const slideOn = this.skate && u > 0 && v > 6 && (abs(I.steer) > .3 && (I.gas > .1 || I.hand > .5) || this.sk > .1 && (abs(bend) > .12 || abs(I.steer) > .15)); this.sk = this.skate ? clamp(this.sk + (slideOn ? 2.6 : -2) * dt, 0, 1) : 0;
-      const want = clamp(mix(I.steer * limit + clamp(assist, -.5, .5), -bend * .85, this.sk), -S.lock, S.lock), rate = mix(2.6, 1.5, clamp(v / 40, 0, 1)) * (abs(want) < abs(this.steer) ? 1.6 : 1), move = (want - this.steer) * (1 - Math.exp(-dt * 13));
+      const want = I.aim !== undefined ? clamp(I.aim, -S.lock, S.lock) : clamp(mix(I.steer * limit + clamp(assist, -.5, .5), -bend * .85, this.sk), -S.lock, S.lock), rate = mix(2.6, 1.5, clamp(v / 40, 0, 1)) * (abs(want) < abs(this.steer) ? 1.6 : 1), move = (want - this.steer) * (1 - Math.exp(-dt * 13));
       this.steer += clamp(move, -rate * dt, rate * dt);
     }
     spin() { return -this.w[1]; } // o'ngga burilish musbat

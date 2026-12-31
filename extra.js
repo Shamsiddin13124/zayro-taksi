@@ -50,7 +50,7 @@ const Extra = (() => {
 
   // --- yoqilg'i va zaryad: elektromobillar zaryadlash shoxobchasida, qolganlari zapravkada to'ldiradi ---
   const spotAt = (x, z, ev) => { const s = Guide.nearest(x, z).s; return { load, ev, x, z: s.c + (s.half - 2), px: x, pz: s.c + s.half + 3 }; };
-  const stations = [spotAt(180, City.MZ, false), spotAt(620, City.VZ[2], false), spotAt(260, City.VZ[1], true), spotAt(470, City.MZ, true), spotAt(700, City.VZ[6], true), spotAt(130, City.VZ[7], true)];
+  const stations = [spotAt(180, City.MZ, false), spotAt(604, City.VZ[2], false), spotAt(260, City.VZ[1], true), spotAt(470, City.MZ, true), spotAt(700, City.VZ[6], true), spotAt(130, City.VZ[7], true)];
   const tank = () => (shop.tank[api.id] === undefined ? 1 : shop.tank[api.id]), fill = (v) => { shop.tank[api.id] = max(0, min(1, v)); };
   let charge = null, warned = false, saveT = 0, paid = 0, poor = false, lastAt = null;
   const nearestStation = (x, z, ev) => stations.filter((s) => s.ev === ev).sort((a, b) => hypot(a.x - x, a.z - z) - hypot(b.x - x, b.z - z))[0];

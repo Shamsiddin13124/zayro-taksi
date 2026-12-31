@@ -17,7 +17,7 @@ const Home = (() => {
     $('h-level').textContent = l; $('h-next').textContent = Hud.sum(reward(l + 1)); $('h-xp').textContent = (Job.save.rides % PER_LEVEL) + '/' + PER_LEVEL + ' safar'; $('h-ring').style.setProperty('--k', (Job.save.rides % PER_LEVEL) / PER_LEVEL); $('h-xp-fill').style.width = (Job.save.rides % PER_LEVEL) / PER_LEVEL * 100 + '%';
     const got = shop.gift === today(); $('h-gift').classList.toggle('got', got); $('h-gift-state').textContent = got ? 'ertaga yana keling' : 'bosib oling';
     $('h-weather-name').textContent = { off: 'Quyoshli', on: "Yomg'ir", auto: "O'zgaruvchan" }[Game.opt.rain];
-    $('h-count').textContent = shop.owned.length + ' / ' + Cars.list.length + ' mashina'; const car = Cars.get(Game.opt.car); $('h-car').textContent = car.name; Extra.wallet(); pictures();
+    $('h-count').textContent = (window.Zayro && Zayro.faol ? Cars.list.length : shop.owned.length) + ' / ' + Cars.list.length + ' mashina'; const car = Cars.get(Game.opt.car); $('h-car').textContent = car.name; Extra.wallet(); pictures();
   };
   const pictures = () => { // kartalardagi rasmlar o'yinning o'zida chiziladi
     const key = Game.opt.car + Game.opt.paint + innerWidth + 'x' + innerHeight; if (!ready || thumbs === key) return; thumbs = key; const [tune, garage, drive] = [...document.querySelectorAll('#h-cards canvas')];
@@ -58,7 +58,7 @@ const Home = (() => {
   $('h-user').addEventListener('click', () => { sure = 0; $('a-name').textContent = Auth.user; $('a-role').textContent = Auth.admin ? 'Administrator: hamma mashina ochiq' : "O'yinchi"; $('a-money').textContent = Hud.sum(Job.save.money) + " so'm"; $('a-rides').textContent = Job.save.rides; $('a-cars').textContent = Extra.shop.owned.length + '/' + Cars.list.length; $('a-del').hidden = Auth.admin; $('a-del').textContent = "Akkauntni o'chirish"; $('account').hidden = false; });
   $('a-close').addEventListener('click', () => { $('account').hidden = true; });
   $('a-out').addEventListener('click', () => { $('account').hidden = true; Auth.logout(); gate(); });
-  $('a-del').addEventListener('click', () => { if (!sure++) { $('a-del').textContent = 'Rostdan o\'chirilsinmi? Yana bosing'; return; } $('account').hidden = true; Auth.remove(); gate(); });
+  $('a-del').addEventListener('click', () => { if (!sure++) { $('a-del').textContent = Zayro.faol ? "Zayro tarifi ham o'chadi! Yana bosing" : 'Rostdan o\'chirilsinmi? Yana bosing'; return; } $('account').hidden = true; Auth.remove(); gate(); });
   let resized = 0; addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { if (!$('home').hidden && !$('start').hidden) refresh(); }, 350); });
   // o'yin yuklanmaguncha kirish oynasi ko'rsatilmaydi
   const redraw = () => { thumbs = ''; if (!$('home').hidden && !$('start').hidden) refresh(); };
