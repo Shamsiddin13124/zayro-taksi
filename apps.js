@@ -73,7 +73,7 @@ const Apps = (() => {
   };
   const leave = (c) => { if (Job.state !== 'off' && Job.state !== 'idle' && Job.state !== 'offer') { Hud.note('Avval joriy buyurtmani tugating', true, 2.5); return; } const work = Job.state !== 'off'; Phone.road(); if (!Extra.road) return; trip = { c, left: c.km * (c.m || 10), work, end: 0 }; Hud.show('talk', false); Hud.note(ga(c.name) + ' safar boshlandi', false, 3); };
   const trek = (car, dt) => { // trassadagi safar: qolgan masofa va yetib kelish
-    if (!trip) return; const box = document.getElementById('race'); if (!Extra.road) { trip = null; return; } box.hidden = false;
+    if (!trip) return; const box = document.getElementById('race'); if (!Extra.road || Extra.race) { const w = trip.work && !Extra.road && !Drift.on && Job.state === 'off'; trip = null; if (w) Job.mode('work'); return; } box.hidden = false;
     if (trip.end) { if ((trip.end -= dt) <= 0) { const w = trip.work; trip = null; Game.travel(); if (w) Job.mode('work'); } return; }
     trip.left -= car.v[0] * dt; box.textContent = trip.c.name + ': ' + Hud.far(max(0, trip.left)) + ' qoldi';
     if (trip.left <= 0) { trip.end = 5; earn(trip.c.pay); if (!S().seen.includes(trip.c.id)) S().seen.push(trip.c.id); Extra.keep(); box.textContent = trip.c.name + ' · +' + som(trip.c.pay); Hud.note(ga(trip.c.name) + ' yetib keldingiz! +' + som(trip.c.pay), false, 4.5); Sound.play('cash'); }

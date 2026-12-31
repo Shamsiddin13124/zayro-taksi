@@ -98,8 +98,8 @@ const Rescue = (() => {
   };
   const skip = () => { if (!play) return; Sound.play('tap'); const w = work, s = station || Extra.nearestStation(G().p[0], G().p[2], !!G().spec.ev), paid = charging; inner = true; Job.mode(w ? 'work' : 'free'); inner = false; clearStation(s); side = []; truck = taxi = null; G().place(s.x, s.z, 0); if (paid) { Extra.fill(goalNow); Extra.gauge(G()); Extra.keep(); Hud.note("To'ldirildi", false, 3); } else { const b = bill(false); b.next(); } end(); Game.cam.yaw = G().yaw; };
   const abort = () => { if (!play || inner) return; const c = G(), b = base; end(); if (b) c.place(b.x, b.z, b.yaw); };
-  const warn = () => { Life.hazard.length = 0;for (const [g, U] of [[truck, [-6, -3, 0, 3]], [taxi, [-1.4, 1.4]]]) if (g) for (const u of U) Life.hazard.push({ x: g.x + cos(g.yaw) * u, z: g.z + sin(g.yaw) * u, r: 1.25, vx: cos(g.yaw) * g.v, vz: sin(g.yaw) * g.v }); };
-  const step0 = Extra.step; Extra.step = (car, d) => { if (side.length || Life.hazard.length) { dt = d; T += d; if (Extra.road) { side = []; truck = taxi = null; } side = side.filter((f) => !f()); if (!side.length) truck = taxi = null; warn(); } return step0(car, d); }; // jo'nab ketayotganlar
+  const warn = () => { for (let i = Life.hazard.length - 1; i >= 0; i--) if (!Life.hazard[i].walk) Life.hazard.splice(i, 1); for (const [g, U] of [[truck, [-6, -3, 0, 3]], [taxi, [-1.4, 1.4]]]) if (g) for (const u of U) Life.hazard.push({ x: g.x + cos(g.yaw) * u, z: g.z + sin(g.yaw) * u, r: 1.25, vx: cos(g.yaw) * g.v, vz: sin(g.yaw) * g.v }); };
+  const leaving = (d) => { if (!play && (side.length || Life.hazard.some((h) => !h.walk))) { dt = d; T += d; if (Extra.road) { side = []; truck = taxi = null; } side = side.filter((f) => !f()); if (!side.length) truck = taxi = null; warn(); } }, step0 = Extra.step; Extra.step = (car, d) => { leaving(d); return step0(car, d); }; // jo'nab ketayotganlar
   const step = (d) => {
     dt = d; T += d; Input.state.looked = 0; const c = G(); Object.assign(c.input, { gas: 0, brake: 0, steer: 0, hand: 1 }); c.v = [0, 0, 0]; side = side.filter((f) => !f());
     const r = play.next(); if (!play) return; warn();
@@ -120,6 +120,6 @@ const Rescue = (() => {
   // garaj, trassa, drift yoki rejim almashsa, sahna to'xtaydi
   const marks0 = Extra.marks; Extra.marks = (list, car) => { if (!play) marks0(list, car); }; const mode0 = Job.mode, road0 = Extra.goRoad, city0 = Extra.goCity; Job.mode = (m) => { abort(); mode0(m); }; Extra.goRoad = (...a) => { abort(); return road0(...a); }; Extra.goCity = () => { abort(); city0(); };
   $('b-skip').addEventListener('click', skip);
-  return { start, skip, step, look, PRICE, get on() { return !!play; }, get charging() { return charging; }, get truck() { return truck; }, get taxi() { return taxi; }, get station() { return station; } };
+  return { leaving, start, skip, step, look, PRICE, get on() { return !!play; }, get charging() { return charging; }, get truck() { return truck; }, get taxi() { return taxi; }, get station() { return station; } };
 })();
 window.Rescue = Rescue;

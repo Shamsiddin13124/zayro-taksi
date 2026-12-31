@@ -51,7 +51,7 @@ const Job = (() => {
   const save = {}, load = () => { Object.assign(save, { money: 0, rides: 0, stars: 0 }); try { Object.assign(save, JSON.parse(localStorage.getItem(Auth.key('zayro-taksi')) || '{}')); } catch (e) { /* xotira yopiq bo'lsa ham o'yin ishlaydi */ } }; load(); const keep = () => { if (!Auth.user) return; try { localStorage.setItem(Auth.key('zayro-taksi'), JSON.stringify(save)); } catch (e) { /* xotira yopiq */ } };
   let G = null, state = 'off', t = 0, wait = 0, man = null, who = null, from = null, to = null, route = null, plan0 = 0, soft = 1, clock = 0, limit = 1, said = {}, quiet = 0, reds = 0, crashes = 0, horn = 0, fines = 0, spill = 0, order = null, radarT = 0, lastFolk = null, first = true;
   const ga = (n) => n + (/k$/.test(n) ? 'ka' : /q$/.test(n) ? 'qa' : 'ga'); // jo'nalish kelishigi: Bozorga, Texnoparkka
-  const say = (k) => { if (!who || quiet > 0 && k !== 'hello' && k !== 'crash') return; if (said[k] && clock - said[k] < 14) return; said[k] = clock || .01; quiet = 4.5; Hud.talk(who.f[k]); };
+  const say = (k) => { if (!who || quiet > 0 && k !== 'hello' && k !== 'crash') return; if (said[k] && clock - said[k] < 14 || !who.f[k]) return; said[k] = clock || .01; quiet = 4.5; Hud.talk(who.f[k]); };
   const { set, show, sum } = Hud, starsText = (s) => { const n = Math.round(s); return '★'.repeat(n) + '☆'.repeat(5 - n); };
   const purse = () => { set('money', sum(save.money)); set('stars', save.rides ? '★ ' + (save.stars / save.rides).toFixed(1).replace('.', ',') + ', ' + save.rides + ' safar' : ''); };
   const reach = (a, b) => abs(a.x - b.x) + abs(a.z - b.z);

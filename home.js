@@ -30,7 +30,8 @@ const Home = (() => {
   const form = (t) => { $('g-form').hidden = !t; $('g-start').hidden = !!t; $('gate').classList.toggle('open', !!t); if (t) setTab(t); };
   const gate = () => { setTab('in'); $('g-login').value = $('g-pass').value = $('g-again').value = ''; $('gate').hidden = false; $('start').hidden = true; form(null);
     const names = Auth.names().slice(0, 3); $('g-known').replaceChildren(...names.map((n) => { const b = document.createElement('button'), i = document.createElement('i'), t = document.createElement('span'); b.type = 'button'; i.textContent = n[0].toUpperCase(); t.textContent = n; b.append(i, t); b.addEventListener('click', () => { form('in'); $('g-login').value = n; $('g-pass').focus(); }); return b; })); $('g-known').hidden = !names.length; };
-  const enter = () => { // akkaunt ma'lumotlari yuklanadi
+  let who = null; const enter = () => { // akkaunt ma'lumotlari yuklanadi
+    if (who && who !== Auth.user) { location.reload(); return; } who = Auth.user; // boshqa akkaunt: hamma narsa toza holatdan boshlanadi
     Job.load(); Extra.load(); Game.loadOpt(); if (!Extra.owns(Game.opt.car)) Game.opt.car = 'byd'; Game.apply(); Game.pick(); $('gate').hidden = true; $('start').hidden = false; thumbs = ''; show('home'); if (Extra.shop.back) { toast('Eski uylar yangilandi: ' + Hud.sum(Extra.shop.back) + " so'm qaytarildi"); Extra.shop.back = 0; Extra.keep(); }
   };
   $('g-enter').addEventListener('click', () => { form('in'); $('g-login').focus(); }); $('g-new').addEventListener('click', () => { form('new'); $('g-login').focus(); }); $('g-back').addEventListener('click', () => { document.activeElement.blur(); form(null); });
