@@ -44,7 +44,7 @@ const Extra = (() => {
     let i = trail.length - 1; while (i > 1 && trail[i - 1][2] > cop.s) i--; const a = trail[max(0, i - 1)], b = trail[i], k = (cop.s - a[2]) / ((b[2] - a[2]) || 1);
     if (b !== a) { cop.x = a[0] + (b[0] - a[0]) * k; cop.z = a[1] + (b[1] - a[1]) * k; if (cop.v > .5) cop.yaw = atan2(b[1] - a[1], b[0] - a[0]); } cop.spin += cop.v * dt / .3;
     caught = gap < 9 && v < 3 ? caught + dt : 0;
-    if (caught > 1.5) { const fine = min(50000 + (api.law ? api.law('ushladi') : 0), Job.save.money); Job.pay(fine); Hud.note('Bodring ushladi: ' + Hud.sum(fine) + " so'm to'landi", true, 3.5); cop = null; calm = 30; }
+    if (caught > 1.5) { const due = 50000 + (api.law ? api.law('ushladi') : 0), fine = min(due, Job.save.money), left = due - fine; Job.pay(fine); if (left > 0 && api.qarz) api.qarz(left); Hud.note('Bodring ushladi: ' + Hud.sum(fine) + " so'm to'landi" + (left > 0 ? ', ' + Hud.sum(left) + " so'm qarz qoldi" : ''), true, 3.5); cop = null; calm = 30; }
     else if (gap > 170 || chaseT > 60) { Hud.note(api.law ? "Qochdingiz, lekin raqamingiz eslab qolindi" : 'Bodringdan qutuldingiz!', !!api.law, 3); if (api.law) api.law('qochdi'); cop = null; calm = 30; }
   };
 
@@ -62,7 +62,7 @@ const Extra = (() => {
     if (at !== lastAt) { lastAt = at; paid = 0; poor = false; }
     if (at && v < 1 && tank() < .999) {
       if (!at.busy) { at.busy = true; Sound.play('plug'); }
-      const add = min(1 - tank(), dt * .12), price = add * 100000; paid += price; const whole = Math.floor(paid); if (whole >= 100) { if (Job.pay(whole)) paid -= whole; else { poor = true; paid = 0; } }
+      let add = min(1 - tank(), dt * .12); const cost1 = Math.max(1, Math.round((paid += add * 100000))); if (Job.pay(cost1)) { paid -= cost1; poor = false; } else { if (!poor) { Sound.play('bad'); Hud.note("Pul tugadi: " + (ev ? 'zaryad' : 'yoqilg\'i') + " to'xtatildi", true, 3); } poor = true; paid = 0; add = 0; } // har kadr uchun puli yechiladi, pul bo'lmasa quyilmaydi
       fill(tank() + add); charge = at;
       if (tank() >= .999) { fill(1); Hud.note(ev ? 'Zaryad 100%' : "Bak to'ldi", false, 2); Sound.play('done'); keep(); }
     } else for (const s of stations) s.busy = false;
@@ -74,6 +74,7 @@ const Extra = (() => {
     const box = $('charge'); box.hidden = !charge; if (charge) box.textContent = (ev ? '⚡ Zaryadlanmoqda ' : '⛽ Quyilmoqda ') + (now * 100).toFixed(0) + '% · 1% = ' + '1 000' + " so'm" + (poor ? ' · pul yetmadi' : '');
     gauge(car);
   };
+  const burn = (car, dt) => { const v = hypot(car.v[0], car.v[2]); if (tank() > .05) fill(max(.05, tank() - v * dt / 12000)); if ((saveT += dt) > 5) { saveT = 0; keep(); } gauge(car); }; // trassa va drift maydonida ham quvvat ketadi, lekin u yerda shoxobcha yo'q: 5% dan pastga tushmaydi
   const gauge = (car) => { const now = tank(); $('fuel-fill').style.width = (now * 100).toFixed(0) + '%'; $('fuel').classList.toggle('low', now < .15); $('fuel-name').textContent = (car.spec.ev ? 'Zaryad ' : 'Benzin ') + (now * 100).toFixed(0) + '%'; };
 
   // --- trassa va poyga ---
@@ -108,7 +109,7 @@ const Extra = (() => {
   const api = { load, gauge, calmDown: () => { trail = []; cop = null; },  alarm: (why) => { if (!cop && calm <= 0) wanted = why || true; },
     id: 'byd', tank, fill, nearestStation, get charging() { return charge; }, HZ, PRICE, SPOIL, RIMS, shop, upOf, owns, cost, tune, wallet, keep, pay, stations, goRoad, goCity,
     get road() { return road; }, get race() { return race; }, get cop() { return cop; }, get bots() { return bots; },
-    step: (car, dt) => { if (road) { racing(car, dt); return rails(car, dt); } police(car, dt); fuel(car, dt); return false; },
+    burn, get poor() { return poor; }, step: (car, dt) => { if (road) { racing(car, dt); burn(car, dt); return rails(car, dt); } police(car, dt); fuel(car, dt); return false; },
     cars: (list) => { if (road) return bots.map((b) => carOf(b, b.col, b.id)); return cop ? list.concat(carOf(cop, [1, 1, 1], 2)) : list; },
     scene: (car, T) => { // chizishga qo'shimcha narsalar
       const out = []; if (road) { const i0 = floor(car.p[0] / 40); for (let i = i0 - 6; i <= i0 + 22; i++) { out.push({ s: 'highway', m: T3.place(i * 40 + 20, 0, HZ) }); if (i >= i0 - 2 && i < i0 + 9) for (const s of [-1, 1]) { const t = Shapes.trees[0], x = i * 40 + (s > 0 ? 8 : 28), m = T3.place(x, 0, HZ + s * 17); if (t.trunk) out.push({ shape: t.trunk, m }); out.push({ shape: t.leaf, m, pass: 'leaf' }); } } if (race) for (const x of [START, START + LINE]) out.push({ s: 'gate', m: T3.place(x + 2.5, 0, HZ) }); }

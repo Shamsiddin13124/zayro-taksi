@@ -33,7 +33,7 @@ const Drift = (() => {
   Extra.step = (car, dt) => { // har kadrda: balon ta'siri (tortish va ushlash) va drift zonasi
     const f = flats()[Extra.id];
     car.pull = f ? f.side * SIDE : 0; car.skate = on; car.grip = (on ? .85 : 1) * (f ? .86 : 1) * (Life.grip || 1);
-    if (on) { zone(car, dt); return false; }
+    if (on) { zone(car, dt); Extra.burn(car, dt); return false; }
     return step0(car, dt);
   };
   const scene0 = Extra.scene;

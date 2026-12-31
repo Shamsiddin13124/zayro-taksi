@@ -7,7 +7,7 @@ const Apps = (() => {
   const row = (title, text, buttons = [], pic) => { const r = el('div', 'it'); if (pic) r.append(pic); r.append(el('div', '', el('b', '', title), el('small', '', text)), el('div', 'bt', ...buttons)); return r; };
   const svg = (box, body, cls) => { const d = document.createElement('div'); d.innerHTML = `<svg viewBox="${box}" class="${cls || ''}" aria-hidden="true">${body}</svg>`; return d.firstChild; };
   const spend = (n) => { if (Job.pay(n)) { Sound.play('yes'); return true; } Sound.play('bad'); Hud.note("Pul yetmaydi: " + som(n) + ' kerak', true, 2.5); return false; };
-  const earn = (n) => { Job.save.money += round(n); Job.keep(); Job.purse(); Extra.wallet(); };
+  const earn = (n) => { if (!(n > 0) || !isFinite(n)) return; Job.save.money += round(n); Job.keep(); Job.purse(); Extra.wallet(); };
   let view = null, now = 'home'; const again = () => { Extra.keep(); Phone.batt(); if (Phone.open && now !== 'home') open(now, view); };
 
   // --- uylar: sotib olinadi; asosiy uyda mashina tekin to'ldiriladi va tuzatiladi, qolganlari ijara beradi ---

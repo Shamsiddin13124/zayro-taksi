@@ -97,7 +97,7 @@ const Rescue = (() => {
     Phone.cancel(); Extra.calmDown(); T = 0; side = []; truck = taxi = null; play = script(); $('charge').hidden = true; $('race').hidden = true; Hud.show('talk', false); $('b-skip').hidden = false; $('hud').classList.add('film');
   };
   const skip = () => { if (!play) return; Sound.play('tap'); const w = work, s = station || Extra.nearestStation(G().p[0], G().p[2], !!G().spec.ev), paid = charging; inner = true; Job.mode(w ? 'work' : 'free'); inner = false; clearStation(s); side = []; truck = taxi = null; G().place(s.x, s.z, 0); if (paid) { Extra.fill(goalNow); Extra.gauge(G()); Extra.keep(); Hud.note("To'ldirildi", false, 3); } else { const b = bill(false); b.next(); } end(); Game.cam.yaw = G().yaw; };
-  const abort = () => { if (!play || inner) return; const c = G(), b = base; end(); if (b) c.place(b.x, b.z, b.yaw); };
+  const abort = () => { if (!play || inner) return; const c = G(), b = base; if (charging) { Extra.fill(goalNow); Extra.keep(); } end(); if (b) c.place(b.x, b.z, b.yaw); };
   const warn = () => { for (let i = Life.hazard.length - 1; i >= 0; i--) if (!Life.hazard[i].walk) Life.hazard.splice(i, 1); for (const [g, U] of [[truck, [-6, -3, 0, 3]], [taxi, [-1.4, 1.4]]]) if (g) for (const u of U) Life.hazard.push({ x: g.x + cos(g.yaw) * u, z: g.z + sin(g.yaw) * u, r: 1.25, vx: cos(g.yaw) * g.v, vz: sin(g.yaw) * g.v }); };
   const leaving = (d) => { if (!play && (side.length || Life.hazard.some((h) => !h.walk))) { dt = d; T += d; if (Extra.road) { side = []; truck = taxi = null; } side = side.filter((f) => !f()); if (!side.length) truck = taxi = null; warn(); } }, step0 = Extra.step; Extra.step = (car, d) => { leaving(d); return step0(car, d); }; // jo'nab ketayotganlar
   const step = (d) => {

@@ -5,7 +5,7 @@ const Walk = (() => {
   const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; }, btn = (t, fn, cls = '', off = false) => { const b = el('button', cls, t); b.type = 'button'; b.disabled = off; b.addEventListener('click', fn); return b; };
   const row = (title, text, buttons = [], pic) => { const r = el('div', 'lrow'); if (pic) { if (/^img/.test(pic)) { const i = el('img', 'dot ph'); i.src = pic; i.alt = ''; r.append(i); } else { const i = el('i', 'dot'); i.style.background = pic; r.append(i); } } r.append(el('div', 'lt', el('b', '', title), el('small', '', text)), ...buttons); return r; };
   const hooks = { tick: [], act: [], room: [], paid: [], scene: [] }; // jonli.js, dostlar.js va birga.js shu yerga ulanadi
-  const G = () => Game.car, pay = (n) => { if (Job.pay(n)) { Sound.play('yes'); Extra.wallet(); for (const f of hooks.paid) f(n, room); return true; } Sound.play('bad'); Hud.note('Pul yetmaydi: ' + som(n) + ' kerak', true, 2.2); return false; }, earn = (n) => { Job.save.money += Math.round(n); Job.keep(); Job.purse(); Extra.wallet(); };
+  const G = () => Game.car, pay = (n) => { if (Job.pay(n)) { Sound.play('yes'); Extra.wallet(); for (const f of hooks.paid) f(n, room); return true; } Sound.play('bad'); Hud.note('Pul yetmaydi: ' + som(n) + ' kerak', true, 2.2); return false; }, earn = (n) => { if (!(n > 0) || !isFinite(n)) return; Job.save.money += Math.round(n); Job.keep(); Job.purse(); Extra.wallet(); };
 
   // --- mollar ro'yxati ---
   const TOPS = [ // id, nomi, qiyofa, kalta yeng, rang, narx
