@@ -473,6 +473,7 @@ void main() {
       vec3 q = p * (b == 8 ? vec3(24., 3.5, 24.) : vec3(9., 25., 9.)); q.y += (p.x + p.z) * 14.; float h = n3(q + s * 31.) + .45 * n3(q * 2.1 + 5.); vec3 F = bump(N, h * k * fold * .0105); N = normalize(mix(F, N, smoothstep(12., 26., dist))); base *= mix(1., .80 + .28 * h, min(1., k) * .55); if (dist < 7.) base *= .94 + .12 * hash3(floor(p * 700.)); }
   }
   bool flesh = m == 0 || m == 7 || m == 10; if (flesh && dist < 2.5 && m != 7) N = normalize(mix(bump(N, n3(p * 900.) * .00007 + n3(p * 260.) * .00006), N, smoothstep(1., 2.5, dist)));
+  if (m == 0 && b == 0 && dist < 12.) { float cl = bell(p.y - 1.4405 - .115 * az, .0062) * smoothstep(.008, .020, az) * smoothstep(.150, .110, az) * smoothstep(-.02, .03, p.x), pit = bell(az, .010) * bell(p.y - 1.446, .008) + .7 * bell(p.y - 1.4560 - .115 * az, .0060) * smoothstep(.020, .045, az) * smoothstep(-.02, .03, p.x); N = bump(N, (cl * .0052 - pit * .0030) * (girl ? .8 : 1.)); base *= 1. - .16 * pit; } // o'mrov suyagi
   float nd = dot(N, uSun), key = shade(N, .03, .0009), sun = step(.001, uSunC.r), rim = pow(1. - max(dot(N, V), 0.), 4.); vec3 H = normalize(V + uSun), soft = vec3(max((nd + wrap) / (1. + wrap), 0.));
   if (flesh) { soft = max((vec3(nd) + vec3(.34, .18, .14)) / vec3(1.34, 1.18, 1.14), 0.); soft *= mix(vec3(1.), soft, .30); } // yorug'lik teri ostida qizarib tarqaladi
   vec3 kk = flesh ? mix(vec3(key), vec3(sqrt(key), key, key), .5) : vec3(key);

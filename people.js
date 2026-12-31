@@ -21,14 +21,19 @@ const Folk = (() => {
   const skull = (y, t, off, girl) => { const Y = clamp(y, 1.520, 1.760), c = cos(t), s = sin(t), jaw = girl ? mix(.84, 1, ease(1.53, 1.64, Y)) : 1, low = 1 - ease(1.540, 1.632, Y), e = mix(.93, 1.04, low); return [(c > 0 ? FX(Y) * (girl ? .985 : 1) : BX(Y)) * q(c, c > 0 ? mix(.93, 1.62, low) : mix(.93, 1.38, low)) + off * c, y, WZ(Y) * jaw * q(s, e) + off * s]; };
   const unjaw = (y, t) => { if (y >= 1.630) return y; let a = 1.520, b = 1.630; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (jawY(m, t) < y) a = m; else b = m; } return b; }; // jawY ning teskarisi
   const face = (p, girl) => { // yuz bo'rtmalari: burun, qosh usti, ko'z chuqurchasi, yonoq, lab, iyak
-    const [x, y, z] = p, a = abs(z); if (x < .02) return p; let d = 0;
+    const [x, y, z] = p, a = abs(z), S = sign(z); let w = 0; // yon tomon: yonoq yoyi, chakka chuquri, chaynash mushagi, lunj chuquri
+    { const f = ease(-.030, -.008, x) * ease(.022, .046, a), g = girl ? .40 : 1; w += .0030 * g * bell(y - (1.6410 - .30 * max(x, 0)), .0105) * ease(.078, .058, x); w -= .0050 * g * bell(x - .034, .021) * bell(y - 1.682, .0165); w -= (girl ? .0014 : .0030) * bell(x - .041, .019) * bell(y - (1.598 + .10 * (x - .04)), .0165);
+      w += (girl ? .0008 : .0028) * bell(x - .012, .0165) * bell(y - 1.594, .0230); w *= f; }
+    if (x < .02) return [x, y, z + S * w]; let d = 0;
     const nose = y > 1.6095 ? mix(girl ? .0165 : .0200, .0026 * ease(1.700, 1.672, y), ease(1.612, 1.664, y)) : (girl ? .0165 : .0200) * ease(1.5955, 1.6095, y);
     d += nose * exp(-((a / mix(girl ? .0118 : .0132, girl ? .0070 : .0080, ease(1.606, 1.632, y))) ** 2)); d += .006 * bell(a - .0135, .0050) * bell(y - 1.6050, .0060); d -= .0022 * bell(a - .0205, .0045) * bell(y - 1.604, .009); d += .0016 * bell(a, .0045) * bell(y - 1.655, .010); // burun qanotlari
     d -= .0092 * bell(a - .0315, .0175) * bell(y - 1.649, .0120); d -= .0024 * bell(a, .010) * bell(y - 1.662, .008); d += .0020 * bell(a - .028, .018) * bell(y - 1.702, .016); d -= .0028 * bell(a - .060, .012) * bell(y - 1.665, .016); d += (girl ? .0022 : .0045) * bell(y - 1.668, .0075) * bell(a - .024, .026);
     d += .0050 * bell(a - .043, .017) * bell(y - 1.620, .013); d -= (girl ? .0022 : .0040) * bell(a - .047, .013) * bell(y - 1.578, .016);
     d += (girl ? .0062 : .0045) * bell(a, .021) * (bell(y - 1.5795, .0050) + 1.1 * bell(y - 1.5680, .0055)); d -= .0030 * bell(a, .020) * bell(y - 1.5742, .0022);
     d -= .0030 * bell(a, .020) * bell(y - 1.5575, .0055); d += (girl ? .0035 : .0060) * bell(a, .019) * bell(y - 1.5415, .0105);
-    return [x + d, y, z];
+    d += .0013 * bell(a - .0052, .0022) * bell(y - 1.5885, .0055) - .0010 * bell(a, .0026) * bell(y - 1.5885, .0060); // lab usti ariqchasi
+    d += (girl ? .0008 : .0022) * bell(a - .0125, .0085) * bell(y - 1.5385, .0075); d += (girl ? .0014 : .0010) * bell(a - .0470, .0120) * bell(y - 1.6290, .0095);
+    return [x + d, y, z + S * w];
   };
   // quloq: chig'anoq gardishi, ichki do'nglik, chuqurcha va yumshoq qismi bitta silliq sirtda
   const ear = (s, girl) => sheet(26, 16, (u, v) => {
@@ -39,8 +44,15 @@ const Folk = (() => {
   }, KIND, [5, 0, 0]);
   const head = (fine, girl, bald) => {
     const rows = fine ? [1.520, 1.523, 1.528, 1.534, 1.540, 1.546, 1.552, 1.5575, 1.5625, 1.567, 1.571, 1.5742, 1.577, 1.581, 1.586, 1.591, 1.5950, 1.5985, 1.602, 1.6055, 1.609, 1.613, 1.618, 1.623, 1.630, 1.637, 1.643, 1.648, 1.653, 1.659, 1.665, 1.671, 1.679, 1.690, 1.705, 1.722, 1.737, 1.750, 1.757, 1.760] : [1.520, 1.534, 1.560, 1.590, 1.6055, 1.640, 1.675, 1.715, 1.745, 1.760], n = rows.length - 1;
-    sheet(fine ? 76 : 10, n, (u, v) => { const a = 2 * PI * u + PI, t = a - (fine ? .62 : .3) * sin(a), y = rows[round(v * n)], p = face(skull(y, t, 0, girl), girl); p[1] = jawY(y, t); return p; }, KIND, [5, 0, 0]);
-    const W = girl ? .84 : 1; tube([[1.405, .078 * W, .056, .066, -.022], [1.440, .062 * W, .049, .058, -.019], [1.475, .0530 * W, .046 * W, .054 * W, -.015], [1.515, .0495 * W, .043 * W, .053 * W, -.013], [1.555, .0485 * W, .041 * W, .052 * W, -.013], [1.600, .046 * W, .040, .046, -.012]], fine ? 24 : 6, fine ? 10 : 1, 5, 0); // bo'yin oldinga sal egilgan
+    sheet(fine ? 100 : 10, n, (u, v) => { const a = 2 * PI * u + PI, t = a - (fine ? .56 : .3) * sin(a), y = rows[round(v * n)], p = face(skull(y, t, 0, girl), girl); p[1] = jawY(y, t); return p; }, KIND, [5, 0, 0]);
+    const W = girl ? .84 : 1, at = V.length; tube([[1.405, .078 * W, .056, .066, -.022], [1.440, .062 * W, .049, .058, -.019], [1.475, .0530 * W, .046 * W, .054 * W, -.015], [1.515, .0495 * W, .043 * W, .053 * W, -.013], [1.555, .0485 * W, .041 * W, .052 * W, -.013], [1.600, .046 * W, .040, .046, -.012]], fine ? 64 : 6, fine ? 22 : 1, 5, 0); // bo'yin oldinga sal egilgan
+    if (fine) { // bo'yin: quloq ortidan to'sh suyagiga tushadigan ikki mushak, kekirdak, orqada trapetsiya
+      const g = girl ? .60 : 1, bump = (y, t) => { const a = abs(T3.wrap(t)), k = ease(1.415, 1.600, y), c = mix(.30, 1.95, k ** .80), wide = mix(.17, .34, k), fade = ease(1.408, 1.432, y);
+        return fade * g * (.0062 * bell(a - c, wide) - .0034 * bell(a - c + wide * 1.75, .22) - .0022 * bell(a - c - wide * 1.6, .26)) + (girl ? .0012 : .0058) * bell(a, .27) * bell(y - 1.503, .0105) + g * .0016 * bell(a, .34) * (1 + .5 * sin(y * 900)) * bell(y - 1.470, .020) - .0045 * g * bell(a, .16) * bell(y - 1.440, .011) + g * .0030 * bell(a - 2.62, .30) * ease(1.60, 1.50, y); };
+      const cx = curve([[1.405, -.022], [1.440, -.019], [1.475, -.015], [1.515, -.013], [1.600, -.012]]), pos = (p, e) => { const y = p[1], x = p[0] - cx(y), l = Math.hypot(x, p[2]) || 1, h = bump(y, Math.atan2(p[2], x)); return [p[0] + x / l * h, y, p[2] + p[2] / l * h]; };
+      const RW = curve([[1.405, .078], [1.440, .062], [1.475, .0530], [1.515, .0495], [1.555, .0485], [1.600, .046]]), RF = curve([[1.405, .056], [1.440, .049], [1.475, .046 * W], [1.515, .043 * W], [1.555, .041 * W], [1.600, .040]]), RB = curve([[1.405, .066], [1.440, .058], [1.475, .054 * W], [1.515, .053 * W], [1.555, .052 * W], [1.600, .046]]);
+      const field = (p) => { const y = clamp(p[1], 1.405, 1.60), x = p[0] - cx(y), l = Math.hypot(x, p[2]), q = Math.hypot(x / (x > 0 ? RF(y) : RB(y)), p[2] / (RW(y) * W)); return q < 1e-4 ? -.03 : l * (1 - 1 / q) - bump(y, Math.atan2(p[2], x)); };
+      for (let i = at; i < V.length; i += 10) { const p = [V[i], V[i + 1], V[i + 2]], x = p[0] - cx(p[1]), l = Math.hypot(x, p[2]) || 1, t = Math.atan2(p[2], x), e = .004, ht = (bump(p[1], t + e / l) - bump(p[1], t - e / l)) / (2 * e), hy = (bump(p[1] + e * .5, t) - bump(p[1] - e * .5, t)) / e, q = pos(p); const n = T3.unit([V[i + 3] + p[2] / l * ht, V[i + 4] - hy, V[i + 5] - x / l * ht]); V[i] = q[0]; V[i + 2] = q[2]; V[i + 3] = n[0]; V[i + 4] = n[1]; V[i + 5] = n[2]; } neck = { at, to: V.length, field }; }
     if (!fine) return;
     for (const s of [-1, 1]) { blob([.0590, 1.6478, s * .0318], [.0150, .0145, .0164], 2, KIND, [5, 7, 0], 20); if (!bald) ear(s, girl); } // ko'z va quloq
   };
@@ -66,7 +78,7 @@ const Folk = (() => {
   const scarf = (fine) => { const n = SCARF.length - 1, f = [0, 1, 2, 3].map((k) => curve(SCARF.map((r, i) => [i, r[k]]))); sheet(fine ? 40 : 12, fine ? 30 : 9, (u, v) => { const i = v * n, y = f[0](i), o = max(0, OPEN(y)), t = mix(o, 2 * PI - o, u), c = cos(t), s = sin(t), w = 1 + .018 * sin(t * 7 + y * 40) * ease(1.56, 1.45, y); return [(c > 0 ? f[2](i) : f[3](i)) * q(c, .95) * w, y, f[1](i) * q(s, .95) * w]; }, KIND, [5, 8, 0]); };
 
   // --- gavda va kiyim ---
-  const NECK = [[1.435, .172, .084, .098], [1.460, .124, .064, .084], [1.482, .078, .044, .072], [1.496, .0560, .030, .066], [1.512, .0495, .025, .062]], HERNECK = [[1.432, .146, .072, .087], [1.456, .102, .055, .074], [1.476, .064, .039, .063], [1.490, .0470, .026, .058], [1.506, .0415, .021, .054]];
+  const NECK = [[1.435, .172, .084, .098], [1.460, .124, .064, .084], [1.482, .078, .044, .072], [1.496, .0535, .0275, .0635], [1.512, .0420, .0180, .0540]], HERNECK = [[1.432, .146, .072, .087], [1.456, .102, .055, .074], [1.476, .064, .039, .063], [1.490, .0450, .0235, .0555], [1.506, .0345, .0140, .0460]];
   const CHEST = [[1.02, .147, .106, .102], [1.12, .152, .112, .101], [1.24, .166, .122, .110], [1.33, .178, .121, .117], [1.39, .180, .104, .111], ...NECK], BUST = [[1.09, .131, .095, .095], [1.17, .140, .104, .098], [1.265, .156, .136, .104], [1.33, .166, .117, .106], [1.39, .168, .092, .100], ...HERNECK];
   const BODY = [
     [[.835, .170, .114, .125], [.92, .164, .111, .126], ...CHEST],
@@ -81,11 +93,11 @@ const Folk = (() => {
   const shoe = (s, z, fine, girl) => { const P = [[-.082, .010, .040], [-.076, .026, .066], [-.050, .034, .092], [-.010, .036, .100], [.040, .039, .088], [.090, .045, .066], [.135, .045, .054], [.172, .037, .045], [.194, .020, .034], [.200, .003, .022]].map(([x, w, h]) => [x * (girl ? .92 : 1), w * (girl ? .84 : 1), h]), n = P.length - 1, X = [0, 1, 2].map((k) => curve(P.map((r, i) => [i, r[k]])));
     sheet(fine ? 16 : 6, fine ? 14 : 4, (u, v) => { const i = v * n, a = 2 * PI * u, c = cos(a), y = sin(a), h = X[2](i), m = .016; return [X[0](i), y > 0 ? m + (h - m) * y ** .85 : m + (m - .001) * -q(-y, .4), z + X[1](i) * q(c, .75) + s * .004 * ease(4, 9, i)]; }, KIND, [s < 0 ? 1 : 2, 3, 0]); };
   // --- bitta silliq sirt: bo'laklar masofa maydoni orqali bir-biriga qo'shiladi, nuqtalar shu sirtga tortiladi ---
-  const V = T3.V, mark = () => V.length, smin = (a, b, k) => { if (k <= 1e-6) return min(a, b); const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * .25; };
+  let neck = null; const V = T3.V, mark = () => V.length, smin = (a, b, k) => { if (k <= 1e-6) return min(a, b); const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * .25; };
   const cone = (p, a, b, r0, r1) => { const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], px = p[0] - a[0], py = p[1] - a[1], pz = p[2] - a[2], h = clamp((px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz), 0, 1); return Math.hypot(px - bx * h, py - by * h, pz - bz * h) - (r0 + (r1 - r0) * h); };
   const slope = (f, p, e) => [0, 1, 2].map((d) => { const a = p.slice(), b = p.slice(); a[d] += e; b[d] -= e; return (f(a) - f(b)) / (2 * e); });
-  const melt = (from, f, amount, e, reach) => { for (let i = from; i < V.length; i += 10) { // e: qadam, reach: soya masofasi
-    const p = [V[i], V[i + 1], V[i + 2]], w = amount ? amount(p) : 1, o = p.slice(); if (w > 0) { for (let k = 0; k < 6; k++) { const g = slope(f, p, e), l = g[0] * g[0] + g[1] * g[1] + g[2] * g[2] + 1e-5, d = clamp(f(p) / l, -.02, .02); if (abs(d) < 6e-5) break; for (let q = 0; q < 3; q++) p[q] -= g[q] * d; } for (let q = 0; q < 3; q++) V[i + q] = mix(o[q], p[q], w); }
+  const melt = (from, f, amount, e, reach, to = V.length, only = false) => { for (let i = from; i < to; i += 10) { // e: qadam, reach: soya masofasi
+    const p = [V[i], V[i + 1], V[i + 2]], w = amount ? amount(p) : 1, o = p.slice(); if (only && w <= 0) continue; if (w > 0) { for (let k = 0; k < 6; k++) { const g = slope(f, p, e), l = g[0] * g[0] + g[1] * g[1] + g[2] * g[2] + 1e-5, d = clamp(f(p) / l, -.02, .02); if (abs(d) < 6e-5) break; for (let q = 0; q < 3; q++) p[q] -= g[q] * d; } for (let q = 0; q < 3; q++) V[i + q] = mix(o[q], p[q], w); }
     const P = [V[i], V[i + 1], V[i + 2]], n = T3.unit(slope(f, P, e)); if (w > 0) { const N = T3.unit([0, 1, 2].map((q) => mix(V[i + 3 + q], n[q], w))); V[i + 3] = N[0]; V[i + 4] = N[1]; V[i + 5] = N[2]; }
     const m = [V[i + 3], V[i + 4], V[i + 5]], ao = clamp(min(f([0, 1, 2].map((q) => P[q] + m[q] * reach)) / reach, f([0, 1, 2].map((q) => P[q] + m[q] * reach * .4)) / (reach * .4)), 0, 1); V[i + 8] = round(V[i + 8]) + .45 * (1 - ao); // vC.z kasri: bo'laklar orasidagi soya
   } };
@@ -114,12 +126,16 @@ const Folk = (() => {
     const k = girl ? .86 : style === 4 ? 1.03 : .95, by = (rings, c) => { const f = curve(rings.map((r) => [r[0], r[c] || 0]).sort((a, b) => a[0] - b[0])), t = Float64Array.from({ length: 602 }, (_, i) => f(.3 + i / 500)); return (y) => { const q = clamp((y - .3) * 500, 0, 600), i = q | 0; return t[i] + (t[i + 1] - t[i]) * (q - i); }; }, TB = [1, 2, 3].map((c) => by(BODY[style], c)), AR = [1, 2, 3, 4, 5].map((c) => by(ARM, c)); // gavda va yengning umumiy sirti
     const radial = (x, z, w, f, o) => { const q = Math.hypot(x / (x > 0 ? f : o), z / w), l = Math.hypot(x, z); return q < 1e-4 ? -min(w, f) : l * (1 - 1 / q); }, bodyD = (p) => radial(p[0], p[2], TB[0](p[1]), TB[1](p[1]), TB[2](p[1])), armD = (p) => { const y = min(p[1], 1.436), d = radial(p[0] - AR[3](y), abs(p[2]) - az - AR[4](y), AR[0](y) * k, AR[1](y) * k, AR[2](y) * k); return p[1] > 1.436 ? Math.hypot(max(d, 0), p[1] - 1.436) + min(d, 0) * .5 : d; };
     const cloth = (p) => smin(bodyD(p), armD(p), .060 * ease(1.315, 1.405, p[1])), near1 = (p) => ease(1.30, 1.37, p[1]) * (1 - ease(1.462, 1.485, p[1])); let from = mark();
-    tube(BODY[style], seg, fine ? 30 : 7, skirt ? 8 : 0, 1, .9); melt(from, cloth, near1, .002, .05); if (!skirt) tube([[1.00, .134, .090, .094], [.90, .144, .094, .110], [.83, .143, .092, .108], [.775, .120, .070, .086], [.755, .070, .040, .050]], fine ? 22 : 7, fine ? 8 : 2, 0, 2, .95);
+    tube(BODY[style], seg, fine ? 30 : 7, skirt ? 8 : 0, 1, .9); melt(from, cloth, near1, .002, .05); const bodyEnd = V.length, bodyAt = from;
+    if (!skirt) tube([[1.00, .134, .090, .094], [.90, .144, .094, .110], [.83, .143, .092, .108], [.775, .120, .070, .086], [.755, .070, .040, .050]], fine ? 22 : 7, fine ? 8 : 2, 0, 2, .95);
     for (const s of [-1, 1]) {
       const b = s < 0 ? 1 : 2; tube(style === 5 ? BARE : girl ? SLIM : LEG, fine ? 16 : 6, fine ? 20 : 5, b, style === 5 ? 0 : 2, 1, 0, s * lz); if (style === 1) tube([[.13, .028, .031, .036], [.075, .031, .036, .040]], fine ? 12 : 5, 1, b, 0, 1, 0, s * lz); shoe(s, s * lz, fine, girl);
       from = mark(); tube(ARM.map(([y, w, f, o, dx = 0, dz = 0]) => [y, w * k, f * k, o * k, dx, dz * s]), fine ? 18 : 6, fine ? 24 : 5, s < 0 ? 3 : 4, 1, 1, 0, s * az); melt(from, cloth, near1, .002, .05); for (let i = from; i < V.length; i += 10) { const p = [V[i], V[i + 1], V[i + 2]]; V[i + 6] -= .45 * ease(1.29, 1.34, p[1]) * (1 - ease(-.030, .012, bodyD(p) - armD(p))); } /* qo'ltiqqa yaqin joy kamroq buriladi */ if (fine) tube(ARM.map(([y, w, f, o, dx = 0, dz = 0]) => [y, w * k * .955, f * k * .955, o * k * .955, dx, dz * s]).filter((r) => r[0] > 1.2), 14, 9, s < 0 ? 3 : 4, 1, 1, 0, s * az); /* ichki yeng: qo'l ko'tarilganda qo'ltiq ochilib qolmaydi */ hand(s, s * az, fine, girl);
     }
     top(style, fine, girl);
+    if (fine) { const sheath = (p) => { const y = p[1], d = bodyD([p[0], min(y, 1.478), p[2]]); return y > 1.478 ? Math.hypot(max(d, 0), y - 1.478) + min(d, 0) * .3 : d; }, joint = (p) => smin(sheath(p), neck.field(p), .034), am = (p) => ease(1.425, 1.450, p[1]) * (1 - ease(1.535, 1.560, p[1])) * (1 - ease(.095, .125, abs(p[2]))); melt(neck.at, joint, am, .0015, .03, neck.to, true); melt(bodyAt, joint, am, .0015, .03, bodyEnd, true);
+      const sink = (a, b, f) => { for (let i = a; i < b; i += 10) if (abs(V[i + 2]) < .11 && V[i + 1] > 1.40) { const h = .0045 * f(V[i + 1] - .021 * (1 - ease(-.045, 0, V[i]))); for (let q = 0; q < 3; q++) V[i + q] -= V[i + 3 + q] * h; } }; sink(bodyAt, bodyEnd, (y) => ease(1.464, 1.486, y)); sink(neck.at, neck.to, (y) => 1 - ease(1.450, 1.468, y)); } // bosh burilganda ikki qatlam bir-birini yormaydi
+
   });
   // bosh, soch va yoqa: mashinada o'tirganlar uchun alohida ham kerak
   const top = (style, fine, girl) => {
