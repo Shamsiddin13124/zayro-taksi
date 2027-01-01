@@ -49,6 +49,7 @@ const Anim = (() => {
   const halve = (poly, [a, b, c, d]) => { const ins = [], out = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], e = a * p.p[0] + b * p.p[1] + c * p.p[2] - d, f = a * q.p[0] + b * q.p[1] + c * q.p[2] - d; (e <= 0 ? ins : out).push(p); if (e * f < 0) { const m = mixV(p, q, e / (e - f)); ins.push(m); out.push(m); } } return [ins.length > 2 ? ins : null, out.length > 2 ? out : null]; };
   const carve = (polys, pieces) => { const taken = []; let rest = polys; for (const piece of pieces) { const next = []; for (const poly of rest) { let cur = poly; const left = []; for (const pl of piece) { const [ins, out] = halve(cur, pl); if (out) left.push(out); cur = ins; if (!cur) break; } if (cur) { taken.push(cur); next.push(...left); } else next.push(poly); } rest = next; } return [taken, rest]; };
 
+  CUT.gold = CUT.zayro; // bir xil kuzov
   const split = (id, g) => { // g = { parts, v: Uint8Array (12 bayt), i }
     const C = CUT[id]; if (!C) return g;
     const src = new DataView(g.v.buffer, g.v.byteOffset, g.v.byteLength), I = g.i, verts = [], index = [], parts = {};

@@ -78,10 +78,13 @@ const Cars = (() => {
       spec({ mass: 820, front: 0.879, rear: 0.991, half: 0.61, radius: 0.282, cg: 0.48, boost: 0.62, final: 5, size: [1.742, 0.7, 1.92] }),
       { hubs: [0.8652, 0.6476, 1.1200], head: [1.75,0.94,0.67], tail: [-1.86,0.94,0.67], tags: [0.552,0.791], helm: [1.121,1.186,-0.351], eye: [0.591, 1.516, -0.341], hp: 38, zero: 25, max: 115 })
   ];
+  // faqat "Zayro" tarifida: ZAYRO EV modelining kuchliroq oltin nusxasi. Fayli umumiy (base)
+  { const z = list.find((c) => c.id === 'zayro'); list.push(Object.assign({}, z, { id: 'gold', base: 'zayro', zayro: true, name: 'ZAYRO Gold', info: 'Faqat Zayro tarifida, 4x4', hp: 900, zero: 2.5, max: 340, spec: Object.assign({}, z.spec, { ev: Object.assign({}, z.spec.ev, { power: 660000, force: 23000, top: 340 / 3.6 }) }) })); }
   // ranglar: ekranda ko'rinadigan rang va shaderdagi ko'paytiruvchi
   const paints = [
     ['Oq', '#eeeae0', [1, 1, 1]], ['Qora', '#17181b', [.022, .024, .030]], ['Kumush', '#a9adb3', [.48, .52, .60]],
-    ['Ko\'k', '#1f4f8f', [.04, .13, .46]], ['Qizil', '#a5141c', [.52, .012, .014]], ['Feruza', '#3f8b96', [.09, .36, .46]]
+    ['Ko\'k', '#1f4f8f', [.04, .13, .46]], ['Qizil', '#a5141c', [.52, .012, .014]], ['Feruza', '#3f8b96', [.09, .36, .46]],
+    ['Oltin', '#d9a521', [1.15, .66, .07], true], ['Binafsha', '#6d2bb8', [.20, .035, .62], true], ['Zumrad', '#0b8f5a', [.008, .34, .15], true] // oxirgi uchtasi faqat Zayro tarifida
   ];
   const get = (id) => list.find((c) => c.id === id) || list[0];
   return { list, paints, get, city: 5 }; // city: shahar oqimida yuradigan (boshida yuklanadigan) mashinalar soni, qolganlari tanlanganda yuklanadi

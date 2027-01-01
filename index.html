@@ -94,6 +94,12 @@
       <button id="h-weather" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.950A6 6 0 0 0 6.200 11.200 3.500 3.500 0 0 0 7 18Z"/></svg><span><small>Ob-havo</small><b id="h-weather-name"></b><em>bosib almashtiring</em></span></button>
       <button id="h-zayro" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9ZM4 20h16"/></svg><span><small>Oylik tarif</small><b>Zayro</b><em id="h-zayro-state"></em></span></button>
     </div>
+    <div id="right-cards">
+      <button id="h-vazifa" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span><b>Vazifalar</b><em id="h-vaz"></em></span></button>
+      <button id="h-park" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l1.800-6h12.400L20 15v4H4zM4 15h16M9 9l1-3h4l1 3"/></svg><span><b>Taksi parki</b><em id="h-pk"></em></span></button>
+      <button id="h-reyting" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h5v9M9.500 20V5h5v15M15 20v-6h5v6"/></svg><span><b>Reyting</b><em>hafta haydovchilari</em></span></button>
+      <button id="h-taklif" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 20c1-4 3-5.500 6-5.500S13 16 14 20M18 8v6M15 11h6"/></svg><span><b>Do'st taklifi</b><em>ikkalangizga 7 kun</em></span></button>
+    </div>
     <p id="h-car"></p>
     <nav id="h-cards" aria-label="Bosh menyu">
       <button type="button" id="c-tune" class="hcard"><canvas width="480" height="200"></canvas><span><b>Tyuning</b><small>Ustaxona</small></span></button>
@@ -163,7 +169,7 @@
       <p id="g-error" role="alert"></p>
       <button class="main" id="g-submit" type="button">Kirish</button>
     </form>
-    <p class="hint">Akkaunt faqat shu qurilmada saqlanadi.</p>
+    <p class="hint">Akkaunt serverda saqlanadi: boshqa telefonda ham shu login va parol bilan kirasiz.</p>
   </div>
 </section>
 
@@ -172,6 +178,7 @@
   <div class="panel">
     <h2 id="a-name"></h2><p id="a-role"></p>
     <dl><div><dt>Pul</dt><dd id="a-money"></dd></div><div><dt>Safarlar</dt><dd id="a-rides"></dd></div><div><dt>Mashinalar</dt><dd id="a-cars"></dd></div></dl>
+    <div id="a-akk"></div>
     <button class="main" id="a-close" type="button">Yopish</button>
     <button id="a-out" type="button">Akkauntdan chiqish</button>
     <button id="a-del" type="button">Akkauntni o'chirish</button>
@@ -267,8 +274,11 @@
 <script src="jonli.js"></script>
 <script src="dostlar.js"></script>
 <script src="tarif.js"></script>
+<script src="akk.js"></script>
 <script src="pilot.js"></script>
 <script src="ovoz.js"></script>
 <script src="birga.js"></script>
+<script src="vazifa.js"></script>
+<script src="park.js"></script>
 </body>
 </html>

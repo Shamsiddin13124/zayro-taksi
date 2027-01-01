@@ -1,5 +1,5 @@
 'use strict';
-// Akkauntlar: faqat shu qurilmada saqlanadi (server yo'q). Parol ochiq holda emas, tuzlangan xesh ko'rinishida turadi.
+// Akkauntlar: shu qurilmada saqlanadi, serverdagi nusxasini akk.js yuritadi. Parol ochiq holda emas, tuzlangan xesh ko'rinishida turadi.
 const Auth = (() => {
   const K = [], H0 = []; for (let n = 2, i = 0; i < 64; n++) { let prime = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; } if (!prime) continue; if (i < 8) H0.push((Math.sqrt(n) % 1) * 4294967296 >>> 0); K.push((Math.cbrt(n) % 1) * 4294967296 >>> 0); i++; }
   const rot = (x, n) => (x >>> n) | (x << (32 - n));
@@ -26,7 +26,11 @@ const Auth = (() => {
     keep(); return null;
   };
   const login = (name, pass) => { const n = clean(name), u = n === ADMIN.name ? ADMIN : has(n) ? db.users[n] : null; if (!u || hash(pass, u.salt) !== u.hash) return "Login yoki parol noto'g'ri"; db.current = n; if (u !== ADMIN) u.seen = Date.now(); keep(); return null; };
+  // serverdan kelgan akkaunt shu telefonga yoziladi
+  const put = (name, pass, data) => { const n = clean(name); if (n === ADMIN.name || !/^[a-z0-9_]{3,16}$/.test(n)) return false; const salt = Array.from({ length: 12 }, () => Math.floor(Math.random() * 36).toString(36)).join(''); db.users[n] = { salt, hash: hash(pass, salt), made: Date.now(), seen: Date.now() }; db.current = n; try { for (const k of SYNC) if (typeof data[k] === 'string') localStorage.setItem(k + ':' + n, data[k]); } catch (e) { return false; } return keep(); };
+  const SYNC = ['zayro-taksi', 'zayro-garaj', 'zayro-taksi-sozlama', 'zayro-kalit'], srv = (name, pass) => hash(pass, 'zayro-srv:' + clean(name)); // srv: serverga parol o'rniga ketadigan xesh
+  const pack = () => { const o = {}; if (!db.current) return '{}'; for (const k of SYNC) try { const v = localStorage.getItem(k + ':' + db.current); if (v !== null) o[k] = v; } catch (e) { /* xotira yopiq */ } return JSON.stringify(o); }, unpack = (o) => { try { for (const k of SYNC) if (typeof o[k] === 'string') localStorage.setItem(k + ':' + db.current, o[k]); return true; } catch (e) { return false; } };
   const logout = () => { db.current = null; keep(); };
   const remove = () => { const n = db.current; if (!n || n === ADMIN.name) return; delete db.users[n]; try { for (const k of DATA) localStorage.removeItem(k + ':' + n); } catch (e) { /* xotira yopiq */ } logout(); };
-  return { names: () => Object.keys(db.users).sort((x, y) => (db.users[y].seen || db.users[y].made || 0) - (db.users[x].seen || db.users[x].made || 0)), register, login, logout, remove, sha256, key: (base) => (db.current ? base + ':' + db.current : base), get user() { return db.current; }, get admin() { return db.current === ADMIN.name; } };
+  return { put, srv, pack, unpack, keep, clean, has, get me() { return db.current && db.users[db.current] || null; }, names: () => Object.keys(db.users).sort((x, y) => (db.users[y].seen || db.users[y].made || 0) - (db.users[x].seen || db.users[x].made || 0)), register, login, logout, remove, sha256, key: (base) => (db.current ? base + ':' + db.current : base), get user() { return db.current; }, get admin() { return db.current === ADMIN.name; } };
 })();

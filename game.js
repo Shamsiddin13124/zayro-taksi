@@ -128,7 +128,7 @@
 
   // --- boshida faqat asosiy modellar yuklanadi, qolgani tanlanganda keladi ---
   let fitted = false; const coming = {}, raw = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), fitCar = (c) => { const g = Data[c.file]; R.fit(c.id, { parts: g.parts, v: raw(g.v), i: g.wide ? new Uint32Array(raw(g.i).buffer) : new Uint16Array(raw(g.i).buffer) }); delete Data[c.file]; };
-  const fetchCar = (c) => (Data[c.file] ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'cars/' + c.id + '.js'; s.onload = () => { s.remove(); if (Data[c.file]) ok(); else no(Error(c.file)); }; s.onerror = () => { s.remove(); no(Error(c.file)); }; document.head.appendChild(s); }));
+  const fetchCar = (c) => (Data[c.file] ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'cars/' + (c.base || c.id) + '.js'; s.onload = () => { s.remove(); if (Data[c.file]) ok(); else no(Error(c.file)); }; s.onerror = () => { s.remove(); no(Error(c.file)); }; document.head.appendChild(s); }));
   const bring = (c) => {
     $('g-name').textContent = c.name; $('g-info').textContent = 'yuklanyapti...'; $('g-hint').textContent = c.name + ' yuklanyapti...'; for (const id of ['go-work', 'go-free', 'go-birga', 'go-global', 'go-road', 'go-race', 'go-drift', 's-drive', 'b-buy']) $(id).disabled = true; for (const b of document.querySelectorAll('[data-car]')) b.setAttribute('aria-pressed', String(b.dataset.car === c.id)); if (coming[c.id]) return; coming[c.id] = true;
     fetchCar(c).then(() => { fitCar(c); coming[c.id] = false; if (opt.car === c.id) { pick(); if (window.Home) Home.redraw(); } })
@@ -137,7 +137,7 @@
 
   // --- mashina va rang tanlash ---
   const pick = () => {
-    const next = Cars.get(opt.car); if (fitted && !R.models[next.id]) { bring(next); return; } const paint = Cars.paints[opt.paint] || Cars.paints[0]; view.col = paint[2]; Extra.id = next.id;
+    const next = Cars.get(opt.car); if (fitted && !R.models[next.id]) { bring(next); return; } const maxsus = (q) => q && q[3] && !(window.Zayro && Zayro.faol), paint = maxsus(Cars.paints[opt.paint]) || !Cars.paints[opt.paint] ? Cars.paints[next.id === 'gold' ? 6 : 0] : next.id === 'gold' && !opt.paint ? Cars.paints[6] : Cars.paints[opt.paint]; view.col = paint[2]; Extra.id = next.id;
     if (next !== model) { model = next; view.car = model; Extra.id = model.id; worn(); tracks.fill(null); const yaw = car.yaw, [x, , z] = car.p; car.spec = specOf(); car.place(x, z, yaw); dress(0); cam.lift = view.shell[13]; }
     car.spec = specOf(); $('b-turbo').hidden = !model.turbo; $('b-turbo').setAttribute('aria-pressed', String(!!car.spec.turbo));
     const turbo = !!car.spec.turbo, zero = turbo ? model.turbo.to100 : model.zero, top = turbo ? model.turbo.top : model.max;
@@ -148,22 +148,22 @@
     for (const b of document.querySelectorAll('[data-car]')) b.setAttribute('aria-pressed', String(b.dataset.car === model.id));
     for (const b of document.querySelectorAll('[data-paint]')) b.setAttribute('aria-pressed', String(Cars.paints[b.dataset.paint] === paint));
   };
-  const button = (box, data, value, fill) => { const b = document.createElement('button'); b.type = 'button'; b.dataset[data] = value; fill(b); box.appendChild(b); b.addEventListener('click', () => { if (data === 'car' && phase !== 'ready' && !Extra.owns(value)) { Hud.note('Bu mashinani avval garajda sotib oling', true, 2.5); return; } opt[data] = data === 'paint' ? Number(value) : value; pick(); keep(); b.scrollIntoView({ block: 'nearest', inline: 'center' }); }); };
+  const button = (box, data, value, fill) => { const b = document.createElement('button'); b.type = 'button'; b.dataset[data] = value; fill(b); box.appendChild(b); b.addEventListener('click', () => { if (data === 'car' && phase !== 'ready' && !Extra.owns(value)) { Hud.note('Bu mashinani avval garajda sotib oling', true, 2.5); return; } if (data === 'paint' && Cars.paints[value][3] && !(window.Zayro && Zayro.faol)) { if (phase === 'ready') Zayro.open(); else Hud.note('Bu rang Zayro tarifida ochiladi', true, 2.5); return; } opt[data] = data === 'paint' ? Number(value) : value; pick(); keep(); b.scrollIntoView({ block: 'nearest', inline: 'center' }); }); };
   for (const b of document.querySelectorAll('[data-drive]')) b.addEventListener('click', () => { opt.drive = b.dataset.drive; pick(); keep(); });
   for (const box of document.querySelectorAll('.cars')) for (const c of Cars.list) button(box, 'car', c.id, (b) => { b.textContent = c.name.replace('Chevrolet ', '').replace(' (Lacetti)', '').replace(' Champion', ''); });
-  for (const box of document.querySelectorAll('.paints')) Cars.paints.forEach(([name, css], i) => button(box, 'paint', i, (b) => { b.style.background = css; b.title = name; b.setAttribute('aria-label', name + ' rang'); }));
+  for (const box of document.querySelectorAll('.paints')) Cars.paints.forEach(([name, css], i) => button(box, 'paint', i, (b) => { b.style.background = css; b.title = name; b.setAttribute('aria-label', name + ' rang' + (Cars.paints[i][3] ? ', Zayro tarifida' : '')); if (Cars.paints[i][3]) b.classList.add('zr'); }));
 
   const boost = () => { if (!model.turbo) return; opt.drive = opt.drive === 'turbo' ? 'real' : 'turbo'; pick(); keep(); Hud.note(car.spec.turbo ? 'Turbo yoqildi: ' + model.turbo.top + ' km/soat' : 'Turbo o\'chdi', false, 1.6); };
   $('b-turbo').addEventListener('click', boost); addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && phase === 'play' && !paused) boost(); });
 
   // --- garaj do'koni, trassa, poyga ---
   const garage = () => { Extra.id = model.id; const u = Extra.upOf(model.id), own = Extra.owns(model.id), ok = phase === 'ready';
-    Extra.wallet(); const mine = Extra.shop.owned.includes(model.id); $('b-buy').hidden = mine; $('b-buy').textContent = (own ? 'Butunlay olish: ' : 'Sotib olish: ') + Hud.sum(Extra.PRICE[model.id]) + " so'm";
+    Extra.wallet(); const mine = Extra.shop.owned.includes(model.id); $('b-buy').hidden = mine || model.zayro && own; $('b-buy').textContent = model.zayro ? 'Zayro tarifi bilan ochiladi' : (own ? 'Butunlay olish: ' : 'Sotib olish: ') + Hud.sum(Extra.PRICE[model.id]) + " so'm";
     for (const id of ['go-work', 'go-free', 'go-birga', 'go-global', 'go-road', 'go-race', 'go-drift', 's-drive']) { $(id).hidden = !own; $(id).disabled = !ok; } $('b-tune').hidden = !own; if (!own) $('tuning').hidden = true;
     const label = { engine: ['Dvigatel', u.engine + '/3'], brake: ['Tormoz', u.brake + '/3'], spoiler: ['Spoyler', u.spoiler ? 'bor' : "yo'q"], rim: ['Disk', Extra.RIMS[u.rim][0]], tint: ['Tonirovka', u.tint ? 'bor' : "yo'q"], light: ['Migalka', u.light ? 'bor' : "yo'q"], siren: ['Serena', u.siren ? 'bor' : "yo'q"] };
     for (const b of document.querySelectorAll('[data-up]')) { const k = b.dataset.up, c = Extra.cost(u, k); b.innerHTML = ''; b.append(label[k][0] + ': ' + label[k][1], Object.assign(document.createElement('small'), { textContent: c ? Hud.sum(c) + " so'm" : 'tayyor' })); b.disabled = !c || (k === 'spoiler' && !Extra.SPOIL[model.id]); } };
   for (const b of document.querySelectorAll('[data-up]')) b.addEventListener('click', () => { const u = Extra.upOf(model.id), k = b.dataset.up, c = Extra.cost(u, k); if (!c || !Extra.owns(model.id) || !Extra.pay(c)) return; if (k === 'rim') u.rim = (u.rim + 1) % Extra.RIMS.length; else if (k === 'light' || k === 'siren') u[k] = 1; else u[k]++; Extra.keep(); Sound.play('yes'); pick(); });
-  $('b-buy').addEventListener('click', () => { if (Extra.shop.owned.includes(model.id) || !Extra.pay(Extra.PRICE[model.id])) return; Extra.shop.owned.push(model.id); Extra.keep(); pick(); });
+  $('b-buy').addEventListener('click', () => { if (model.zayro) { Zayro.open(); return; } if (Extra.shop.owned.includes(model.id) || !Extra.pay(Extra.PRICE[model.id])) return; Extra.shop.owned.push(model.id); Extra.keep(); pick(); });
   $('b-tune').addEventListener('click', () => { $('tuning').hidden = !$('tuning').hidden; });
   const trip = (racing) => { Walk.off(true); Phone.cancel(); if (phase === 'ready') { if (!Extra.owns(model.id)) return; begin('free'); } else pause(false);
     const turbo = !!car.spec.turbo; Extra.goRoad(car, racing, { zero: turbo ? model.turbo.to100 : model.zero, top: turbo ? model.turbo.top : model.max }); placed = true; dress(0); cam.yaw = car.yaw; cam.lift = view.shell[13]; tracks.fill(null); };

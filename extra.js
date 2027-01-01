@@ -3,7 +3,7 @@
 const Extra = (() => {
   const { PI, sin, cos, abs, min, max, hypot, floor, atan2 } = Math, $ = (id) => document.getElementById(id);
   const HZ = City.Z1 + 3000, LINE = 2000, START = 200;
-  const PRICE = { byd: 0, gentra: 0, cobalt: 100000, malibu: 300000, u9: 900000, zayro: 500000, damas: 30000, matiz: 30000, nexia1: 40000, spark: 50000, nexia2: 60000, lacetti: 80000, nexia3: 90000, orlando: 140000, onix: 160000, captiva: 180000, tracker: 200000, equinox: 260000, traverse: 400000, tahoe: 600000 };
+  const PRICE = { byd: 0, gentra: 0, cobalt: 100000, malibu: 300000, u9: 900000, zayro: 500000, damas: 30000, matiz: 30000, nexia1: 40000, spark: 50000, nexia2: 60000, lacetti: 80000, nexia3: 90000, orlando: 140000, onix: 160000, captiva: 180000, tracker: 200000, equinox: 260000, traverse: 400000, tahoe: 600000, gold: 5000000 };
   const SPOIL = { byd: [-1.86, 1.66], gentra: [-1.98, 1.13], cobalt: [-2.12, 1.20], malibu: [-2.34, 1.14] };
   const RIMS = [['Zavod', [1, 1, 1]], ['Oltin', [2.2, 1.35, .25]], ['Qora', [.08, .08, .09]], ['Qizil', [1.9, .08, .06]]];
   const shop = { owned: [], up: {}, tank: {}, bonus: false, gift: '', level: 1 };
@@ -15,7 +15,7 @@ const Extra = (() => {
     if (!Auth.user) return;
     { const old = shop.homes.filter((id) => Hovli.ESKI[id]); if (old.length) { const sum = old.reduce((a, id) => a + Hovli.ESKI[id], 0); shop.homes = shop.homes.filter((id) => !Hovli.ESKI[id]); shop.home = shop.homes[0] || ''; shop.back = (shop.back || 0) + sum; Job.save.money += sum; Job.keep(); } } // eski uylar olib tashlandi, puli qaytarildi
     if (!shop.bonus) { shop.bonus = true; Job.save.money += 200000; Job.keep(); }
-    if (Auth.admin) { shop.owned = Object.keys(PRICE); Job.save.money = max(Job.save.money, 100000000); Job.keep(); }
+    if (Auth.admin) { shop.owned = Object.keys(PRICE).filter((k) => k !== 'gold'); Job.save.money = max(Job.save.money, 100000000); Job.keep(); }
     keep();
   };
   load();
